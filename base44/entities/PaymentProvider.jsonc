@@ -1,0 +1,167 @@
+{
+  "name": "PaymentProvider",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "direct_processor",
+        "gateway",
+        "merchant_of_record"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "discovered",
+        "selected",
+        "test_connected",
+        "ready_for_approval",
+        "live",
+        "paused",
+        "retired"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple",
+        "yellow",
+        "green",
+        "yellow",
+        "red"
+      ],
+      "default": "discovered"
+    },
+    "eligibility": {
+      "type": "string",
+      "enum": [
+        "eligible",
+        "conditional",
+        "ineligible",
+        "unknown"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "gray"
+      ],
+      "default": "unknown"
+    },
+    "eligibility_notes": {
+      "type": "string",
+      "description": "Per-offer and per-market eligibility, and unresolved requirements"
+    },
+    "excluded": {
+      "type": "boolean",
+      "default": false,
+      "description": "Owner exclusion"
+    },
+    "percent_fee_bps": {
+      "type": "number",
+      "description": "Variable fee in basis points"
+    },
+    "fixed_fee_minor": {
+      "type": "number",
+      "description": "Fixed fee per payment, integer minor units"
+    },
+    "monthly_fee_minor": {
+      "type": "number",
+      "description": "Monthly fee or minimum, integer minor units"
+    },
+    "payout_days": {
+      "type": "number"
+    },
+    "cost_basis": {
+      "type": "string",
+      "enum": [
+        "published",
+        "quoted",
+        "estimated"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "default": "estimated"
+    },
+    "pricing_assumptions": {
+      "type": "string"
+    },
+    "fit_score": {
+      "type": "number",
+      "description": "Offer and market fit, 0-10"
+    },
+    "integration_score": {
+      "type": "number",
+      "description": "Ease of integration, 0-10"
+    },
+    "tools_score": {
+      "type": "number",
+      "description": "Billing and operating tools, 0-10"
+    },
+    "checkout_score": {
+      "type": "number",
+      "description": "Customer checkout experience, 0-10"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "verified_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "owner_verified"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "unverified"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

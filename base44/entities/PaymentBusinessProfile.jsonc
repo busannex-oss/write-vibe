@@ -1,0 +1,110 @@
+{
+  "name": "PaymentBusinessProfile",
+  "type": "object",
+  "properties": {
+    "merchant_country": {
+      "type": "string"
+    },
+    "customer_markets": {
+      "type": "string",
+      "description": "Comma-separated markets"
+    },
+    "currencies": {
+      "type": "string",
+      "description": "Comma-separated currency codes; the first is primary"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "offer_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "payment_methods": {
+      "type": "string"
+    },
+    "billing_intervals": {
+      "type": "string"
+    },
+    "merchant_of_record_preference": {
+      "type": "string",
+      "enum": [
+        "no_preference",
+        "prefer",
+        "avoid"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow"
+      ],
+      "default": "no_preference"
+    },
+    "excluded_providers": {
+      "type": "string",
+      "description": "Comma-separated provider names the owner excludes"
+    },
+    "volume_low": {
+      "type": "number",
+      "description": "Payments per month, low scenario"
+    },
+    "volume_expected": {
+      "type": "number"
+    },
+    "volume_high": {
+      "type": "number"
+    },
+    "avg_ticket_minor": {
+      "type": "number",
+      "description": "Average payment in integer minor units"
+    },
+    "score_weights": {
+      "type": "object",
+      "properties": {
+        "cost": {
+          "type": "number"
+        },
+        "fit": {
+          "type": "number"
+        },
+        "integration": {
+          "type": "number"
+        },
+        "payout": {
+          "type": "number"
+        },
+        "tools": {
+          "type": "number"
+        },
+        "checkout": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
