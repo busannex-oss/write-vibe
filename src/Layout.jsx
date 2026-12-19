@@ -93,6 +93,7 @@ export default function Layout({ children, currentPageName }) {
         { name: "System Traces", href: "SystemTraces", icon: Activity, category: "Operations" },
         { name: "Team Summary", href: "TeamSummary", icon: Mail, category: "Operations" },
         { name: "Advisory Reviews", href: "AdvisoryReviewDashboard", icon: ClipboardCheck, category: "Operations" },
+        { name: "Workflow Master", href: "WorkflowMaster", icon: Workflow, category: "Operations" },
         { name: "CRM", href: "CRM", icon: Contact, category: "Operations" },
         { name: "Payments", href: "PaymentsAdmin", icon: CreditCard, category: "Operations" },
         { name: "Blog", href: "BlogManager", icon: Newspaper, category: "Operations", children: [

@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { User, CreditCard, Bell, Loader2, Check, Upload, Crown, Facebook, Twitter, Instagram, Linkedin, Youtube } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
-import WorkflowMaster from "@/components/workflowmaster/WorkflowMaster";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { workflowLink } from "@/components/workflowmaster/masterApi";
 import SettingsNavigation, { settingsSelection } from "@/components/settings/SettingsNavigation";
 import AIGenerateButton from "@/components/AIGenerateButton";
 import HeroImageManager from "@/components/HeroImageManager";
@@ -165,6 +165,10 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
         <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
       </div>
     );
+  }
+
+  if (user?.role === 'admin' && settingsParams.get('tab') === 'workflow-master') {
+    return <Navigate to={workflowLink(settingsParams.get('workflow'))} replace />;
   }
 
   const selection = settingsSelection(user, settingsParams);
@@ -440,7 +444,6 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
           }}
         />}
         {active === 'branding' && <WhiteLabelBranding user={user} onUpdate={() => queryClient.invalidateQueries({ queryKey: ['user'] })} />}
-        {active === 'workflow-master' && <WorkflowMaster userId={user.id} />}
         {active === 'conversation' && <ConversationCoreSettings />}
       </div>
     </div>

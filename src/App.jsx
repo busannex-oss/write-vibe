@@ -43,6 +43,7 @@ const HomepageAudit = lazy(() => import('./pages/HomepageAudit'));
 const PublishingCalendar = lazy(() => import('./pages/PublishingCalendar'));
 const PlatformHealth = lazy(() => import('./pages/PlatformHealth'));
 const OperationsAgents = lazy(() => import('./pages/OperationsAgents'));
+const WorkflowMaster = lazy(() => import('./pages/WorkflowMaster'));
 const ReaderInsights = lazy(() => import('./pages/ReaderInsights'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
@@ -159,6 +160,7 @@ const AuthenticatedApp = () => {
       <Route path="/PublishingCalendar" element={<LayoutWrapper currentPageName="PublishingCalendar"><PublishingCalendar /></LayoutWrapper>} />
       <Route path="/PlatformHealth" element={<LayoutWrapper currentPageName="PlatformHealth"><PlatformHealth /></LayoutWrapper>} />
       <Route path="/OperationsAgents" element={<LayoutWrapper currentPageName="OperationsAgents"><OperationsAgents /></LayoutWrapper>} />
+      <Route path="/WorkflowMaster" element={<LayoutWrapper currentPageName="WorkflowMaster"><WorkflowMaster /></LayoutWrapper>} />
       <Route path="/ReaderInsights" element={<LayoutWrapper currentPageName="ReaderInsights"><ReaderInsights /></LayoutWrapper>} />
       <Route path="/Blog" element={<LayoutWrapper currentPageName="Blog"><Blog /></LayoutWrapper>} />
       <Route path="/BlogPost" element={<LayoutWrapper currentPageName="BlogPost"><BlogPost /></LayoutWrapper>} />

@@ -9,7 +9,7 @@ export function settingsSelection(user, params) {
     { label: 'Billing', sections: [['billing', 'Billing']] },
   ];
   if (user?.subscription_tier === 'white_label') groups[1].sections.push(['branding', 'White label']);
-  if (user?.role === 'admin') groups.push({ label: 'Admin', sections: [['workflow-master', 'Workflow Master'], ['conversation', 'Conversation Core']] });
+  if (user?.role === 'admin') groups.push({ label: 'Admin', sections: [['conversation', 'Conversation Core']] });
   const requested = params.get('tab');
   const current = groups.find(group => group.sections.some(([id]) => id === requested));
   return { groups, group: current ?? groups[0], active: current ? requested : 'profile' };
@@ -19,7 +19,7 @@ export default function SettingsNavigation({ selection, params }) {
   const { groups, group, active } = selection;
   const linkTo = id => {
     const next = new URLSearchParams(params);
-    if (id !== 'workflow-master' || active !== id) next.delete('workflow');
+    next.delete('workflow');
     if (id === 'profile') next.delete('tab');
     else next.set('tab', id);
     return { search: next.toString() };
