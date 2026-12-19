@@ -1,6 +1,16 @@
-# Universal Communications Module — paused handoff
+# Universal Communications Module — provider MCP handoff
 
-Specification: MMJ-UTCFAM-20261211-001 v1.0.0. Inspection: 2026-12-19. The owner skipped direct-provider credentials and asked to use MCP. Which MCP path to use is still undecided. No provider traffic was sent and no provider access, deployment, or migration was verified.
+Specification: MMJ-UTCFAM-20261211-001 v1.0.0. Inspection: 2026-12-19. The owner chose provider MCPs and deferred direct integration credentials. These connections belong in the owner's MCP client, not in Write Vibe's own MCP server. No account was connected, no provider action was run, and the existing app flows are unchanged.
+
+## Connect in your MCP client
+
+| Provider | Connection | What it can do |
+|---|---|---|
+| [Fish Audio Account MCP](https://docs.fish.audio/overview/mcp) | Add `https://api.fish.audio/mcp` using Streamable HTTP, then sign in with OAuth and select the intended Fish Audio team. No API key is required. | Works with the selected team's account. Start by checking the team and its credit balance before generating audio. Generation can use team credits. |
+| [Twilio Docs MCP](https://www.twilio.com/docs/ai/mcp) | Add `https://mcp.twilio.com/docs` using Streamable HTTP. No sign-in is required. | Searches Twilio documentation. It cannot access your Twilio account, place calls, or send texts. |
+| [Twilio Labs Alpha MCP](https://github.com/twilio-labs/mcp/blob/main/packages/mcp/README.md) | Optional later: the separate proof of concept runs locally in an MCP client that supports local servers and requires Twilio account credentials. Keep credentials in your local setup, never in chat or this repository. Start with a restricted key and read-only permissions. | Can operate on the account within the key's permissions. Leave it disconnected if you are deferring Twilio credentials. |
+
+Adding these servers to an MCP client does not connect them to Write Vibe's background workflows, replace existing speech playback, or connect Fish Audio output to Twilio. The direct integration remains off; the skipped keys can be added later in Dashboard → Secrets if direct app access is resumed.
 
 ## Actual and draft flows
 
@@ -29,6 +39,6 @@ No Fish-to-Twilio connection, media endpoint, outbound provider action, or webho
 - Draft probes use fixed provider origins, read-only calls, timeouts, and narrow result fields. No credentials, signed links, full provider responses, or reference audio are returned to the browser by the draft adapters. Draft Fish synthesis does not infer a voice and does not retry; a future caller must enforce authorization, voice consent, input purpose and durable deduplication before invoking it. No webhook, queue, retention mechanism, delivery status, billing or alerting is implemented or claimed.
 - If direct access is resumed: in Dashboard → Secrets add `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, and `FISH_API_KEY` for the intended environment. Use a restricted Twilio inventory key and dedicated scoped Fish `tts:write` key with a spend cap. Do not use these keys as webhook signing tokens. Keep production and nonproduction accounts and credentials separate. If provider-hosted MCP is chosen instead, use that provider's client consent/setup and do not assume app secrets are required.
 - Before enabling delivery: establish data boundaries, sender/voice approval, consent and stop/opt-out rules, signed callback validation and replay handling, unique durable operation keys, bounded retry and recovery, normalized delivery states, scoped audit and retention controls. Test duplicate/late events and unknown outcomes before retrying. Do not use a public media URL as a shortcut. Keep outbound actions out of MCP until policy and test gates pass. Usage and costs are unverified; no figures were estimated.
-- No runtime rollback is needed. The draft files can be retained or removed without data changes. Resume by choosing the MCP target. If returning to a direct rollout, keep the current Base44 speech path as the baseline, test one authorized flow before migration, then add authenticated probes and staged provider use.
+- No runtime rollback is needed. The unattached direct-integration drafts remain paused. If returning to a direct rollout, keep the current Base44 speech path as the baseline, test one authorized flow before migration, then add authenticated probes and staged provider use.
 
 Provider references inspected: [Twilio API keys](https://www.twilio.com/docs/iam/api-keys), [number inventory](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource), [TwiML Play](https://www.twilio.com/docs/voice/twiml/play), [Fish key introspection](https://docs.fish.audio/api-reference/endpoint/apikey/get-self-api-key), [Fish TTS](https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech), [Fish key scopes](https://docs.fish.audio/developer-guide/getting-started/api-keys-and-scopes). These are primary sources for their API contracts, not independent evidence about the app's provider accounts or runtime.
