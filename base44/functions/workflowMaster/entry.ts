@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { backupKey, backupPlan, loadBackupPolicy } from '../../shared/workflowMasterBackup.ts';
 import { inventory, inventoryDate } from '../../shared/workflowMasterInventory.ts';
+import { FOUNDER_EMAIL } from '../../shared/founder.ts';
 
 const reply = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const clean = (s, n) => typeof s === 'string' && s.length <= n ? s.trim() : '';
@@ -61,6 +62,8 @@ export default async function(req) {
       return await commit(records, current, fields, user, reason);
     }
     if (!['backup', 'backup_preview', 'publish_backup'].includes(body.action)) return reply({ error: 'Unsupported Workflow Master action.' }, 400);
+    // Published policy is Level 1. This endpoint is not granted to any agent tool.
+    if (user.email?.toLowerCase() !== FOUNDER_EMAIL) return reply({ error: 'Level 1: backup policy is reserved for the human system owner.' }, 403);
     const policy = await loadBackupPolicy(entities);
     if (body.action === 'backup') {
       const { items } = await entities.WorkflowMasterReceipt.filter({ workflow_key: backupKey }, { limit: 25, sort: '-created_date' });

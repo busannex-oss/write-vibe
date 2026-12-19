@@ -5,13 +5,14 @@ import { Input } from '@/components/ui/input';
 import { masterError, masterRequest } from '@/components/workflowmaster/masterApi';
 
 export default function BackupWorkflowPolicy({ userId }) {
-  const query = useQuery({ queryKey: ['workflow-master-backup', userId], queryFn: () => masterRequest('backup') });
+  const query = useQuery({ queryKey: ['workflow-master-backup', userId], queryFn: () => masterRequest('backup'), retry: (count, error) => error?.response?.status !== 403 && count < 2 });
   const [choice, setChoice] = useState(null), [reason, setReason] = useState(''), [preview, setPreview] = useState(null), [message, setMessage] = useState('');
   const action = useMutation({ mutationFn: (fields) => masterRequest(fields.action, fields), onSuccess: (result, vars) => {
     if (vars.action === 'backup_preview') setPreview({ ...result.plan, base: vars.revision });
     else { setChoice(null); setPreview(null); setReason(''); setMessage('Policy saved. Waiting for the backup executor to acknowledge it.'); query.refetch(); }
   }});
   if (query.isPending) return <p role="status">Loading backup policy…</p>;
+  if (query.error?.response?.status === 403) return <p className="border-t border-border pt-4 text-sm text-muted-foreground">Level 1: only the human system owner can access backup policy settings.</p>;
   if (query.isError) return <p role="alert">{masterError(query.error)} <Button variant="outline" onClick={() => query.refetch()}>Reload</Button></p>;
   const { plan, policy, receipts } = query.data;
   const paused = choice ?? plan.paused;

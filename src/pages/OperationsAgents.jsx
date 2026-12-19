@@ -10,6 +10,7 @@ import AgentStructureTable from "@/components/operations/AgentStructureTable";
 import DecisionAuditLog from "@/components/operations/DecisionAuditLog";
 import BookBackupsSection from "@/components/operations/BookBackupsSection";
 import OperationsSections from "@/components/operations/OperationsSections";
+import TaskAssignments from "@/components/operations/TaskAssignments";
 
 const AGENTS = [
   {
@@ -104,6 +105,7 @@ export default function OperationsAgents() {
         user={user}
         publishing={<BookBackupsSection />}
         agents={<>
+          {user?.role === "admin" && <TaskAssignments userId={user.id} showFounderAgents={isFounder(user)} />}
           <AgentRoleGroups showFounderAgents={isFounder(user)} />
           <AgentStructureTable showFounderAgents={isFounder(user)} />
           {user?.role === "admin" && <DecisionAuditLog />}
@@ -131,7 +133,7 @@ export default function OperationsAgents() {
               );
             })}
           </div>
-          <AgentChatPanel agent={active} />
+          <AgentChatPanel agent={agents.find(a => a.name === active.name) ?? agents[0]} />
         </>}
       />
     </div>

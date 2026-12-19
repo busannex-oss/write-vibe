@@ -15,7 +15,7 @@ export default function AgentStructureTable({ showFounderAgents }) {
   return (
     <section className="mb-10">
       <h2 className="text-lg font-bold text-white">Team Structure</h2>
-      <p className="text-white/40 text-sm mt-1 mb-4">Each agent's department, governance level, and team assignment. Level 1 is reserved for the human system owner.</p>
+      <p className="text-white/40 text-sm mt-1 mb-4">Each agent’s department, governance level, and team assignment. Level 1 is reserved for the human system owner; agents cannot manage published workflow policy.</p>
       <div className="flex flex-wrap gap-2 mb-3">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search agents, departments, teams…" className="h-9 max-w-xs" />
         <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-9 rounded-md px-2 text-sm">
