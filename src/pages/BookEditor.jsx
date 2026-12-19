@@ -38,6 +38,7 @@ import SEOMetadataEditor from "@/components/book/SEOMetadataEditor.jsx";
 import AgentAccessPanel from "@/components/book/AgentAccessPanel.jsx";
 import BookLogoGenerator from "@/components/book/BookLogoGenerator.jsx";
 import BookStatusScheduler from "@/components/book/BookStatusScheduler.jsx";
+import BookImageLibrary from "@/components/book/BookImageLibrary";
 
 // ─────────────────────────────────────────────────────────────────────────────
 const RAW_STEPS = [
@@ -155,6 +156,7 @@ const isStageStart = (list, idx) => idx === 0 || list[idx - 1].stage !== list[id
 const ADVANCED_TABS = ["seo", "team", "agents"];
 
 const UTILITY_TABS = [
+  { id: "images",    label: "Image Library", icon: Image },
   { id: "seo",       label: "SEO",         icon: Sparkles   },
   { id: "viewer",    label: "Read",         icon: Download   },
   { id: "team",      label: "Team",         icon: Users      },
@@ -515,7 +517,7 @@ export default function BookEditor() {
 
         {/* ── Main content ─────────────────────────────────────────────────── */}
         <main className="book-editor-main">
-          <div className={`book-editor-main-content ${["cover", "logo", "website", "viewer", "marketing"].includes(activeTab) ? "wide" : ""}`}>
+          <div className={`book-editor-main-content ${["cover", "logo", "website", "viewer", "marketing", "images"].includes(activeTab) ? "wide" : ""}`}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -553,6 +555,7 @@ export default function BookEditor() {
                 {activeTab === "website"    && <WebsiteBuilder book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />}
 
                 {/* Utility tabs */}
+                {activeTab === "images" && <BookImageLibrary key={book.id} book={book} stages={STAGES} />}
                 {activeTab === "seo"       && <SEOMetadataEditor book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />}
                 {activeTab === "viewer"    && <ManuscriptViewer book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />}
                 {activeTab === "marketing" && (
