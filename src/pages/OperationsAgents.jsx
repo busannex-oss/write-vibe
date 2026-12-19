@@ -9,6 +9,7 @@ import AgentRoleGroups from "@/components/operations/AgentRoleGroups";
 import AgentStructureTable from "@/components/operations/AgentStructureTable";
 import DecisionAuditLog from "@/components/operations/DecisionAuditLog";
 import BookBackupsSection from "@/components/operations/BookBackupsSection";
+import ActiveWorkflowGroups from "@/components/operations/ActiveWorkflowGroups";
 
 const AGENTS = [
   {
@@ -99,6 +100,7 @@ export default function OperationsAgents() {
         </p>
       </div>
 
+      {user?.role === "admin" && <ActiveWorkflowGroups userId={user.id} />}
       <AgentRoleGroups showFounderAgents={isFounder(user)} />
       <AgentStructureTable showFounderAgents={isFounder(user)} />
       {user?.role === "admin" && <DecisionAuditLog />}
