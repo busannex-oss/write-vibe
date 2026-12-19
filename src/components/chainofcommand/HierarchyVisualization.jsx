@@ -37,8 +37,7 @@ export default function HierarchyVisualization({
   }, [hierarchy.level7, activeTag]);
 
   const levelLabels = {
-    level1: "SYSTEM OWNER",
-    level2: "EXECUTIVE AGENTS",
+    level2: "Level 2 — Executive Agents",
     level3: "CREATIVE PRODUCTION",
     level4: "MARKETING & GROWTH",
     level5: "MEDIA PRODUCTION",
@@ -49,7 +48,7 @@ export default function HierarchyVisualization({
     <div className="space-y-16 pb-16">
 
       {/* ══════════════════════════════════════════════
-           TIER 0 — CEO (Human, supreme authority)
+           LEVEL 1 — CEO (human only)
           ══════════════════════════════════════════════ */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -60,7 +59,7 @@ export default function HierarchyVisualization({
         <div className="flex items-center gap-4">
           <div className="px-4 py-2 rounded-full text-sm font-bold tracking-wider uppercase whitespace-nowrap"
             style={{ backgroundColor: "#f59e0b20", color: "#f59e0b", border: "1px solid #f59e0b50" }}>
-            👑 HUMAN LEADERSHIP — CEO
+            👑 LEVEL 1 — HUMAN LEADERSHIP
           </div>
           <div className="flex-1 h-px" style={{ backgroundColor: "#f59e0b30" }} />
           <span className="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap"
@@ -105,7 +104,7 @@ export default function HierarchyVisualization({
       </motion.div>
 
       {/* ══════════════════════════════════════════════
-           TIER 1 — ADVISORY BOARD (Human experts, not AI)
+           ADVISORY BOARD (Human experts, not AI)
           ══════════════════════════════════════════════ */}
       {hierarchy.level7 && (
         <motion.div
@@ -231,7 +230,7 @@ export default function HierarchyVisualization({
         </motion.div>
       )}
 
-      {Object.entries(hierarchy).filter(([k]) => k !== "level7").map((entry, index) => {
+      {Object.entries(hierarchy).filter(([k]) => Object.hasOwn(levelLabels, k)).map((entry, index) => {
         const [levelKey, levelData] = entry;
         const levelLabel = levelLabels[levelKey];
 
