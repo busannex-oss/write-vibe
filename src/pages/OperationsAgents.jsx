@@ -9,7 +9,7 @@ import AgentRoleGroups from "@/components/operations/AgentRoleGroups";
 import AgentStructureTable from "@/components/operations/AgentStructureTable";
 import DecisionAuditLog from "@/components/operations/DecisionAuditLog";
 import BookBackupsSection from "@/components/operations/BookBackupsSection";
-import ActiveWorkflowGroups from "@/components/operations/ActiveWorkflowGroups";
+import OperationsSections from "@/components/operations/OperationsSections";
 
 const AGENTS = [
   {
@@ -96,44 +96,44 @@ export default function OperationsAgents() {
       <div className="mb-6">
         <h1 className="text-xl sm:text-2xl font-bold text-white">Operations Agents</h1>
         <p className="text-white/40 text-sm mt-1">
-          Your operating team — workflow design, process improvement, automation strategy, innovation, retention, and human oversight.
+          Find your agent tools, publishing workflows, and marketing controls by section.
         </p>
       </div>
 
-      {user?.role === "admin" && <ActiveWorkflowGroups userId={user.id} />}
-      <AgentRoleGroups showFounderAgents={isFounder(user)} />
-      <AgentStructureTable showFounderAgents={isFounder(user)} />
-      {user?.role === "admin" && <DecisionAuditLog />}
-
-      <h2 className="text-lg font-bold text-white mb-3">Chat with Operations</h2>
-      {/* Agent selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6">
-        {agents.map((a) => {
-          const isActive = a.name === active.name;
-          return (
-            <button
-              key={a.name}
-              onClick={() => setActive(a)}
-              className={cn(
-                "text-left p-3 rounded-xl border transition-all",
-                isActive
-                  ? "bg-gradient-to-br from-amber-500/20 to-orange-500/10 border-amber-500/40"
-                  : "bg-slate-900 border-white/10 hover:border-white/25"
-              )}
-            >
-              <a.icon className={cn("w-4 h-4 mb-1.5", isActive ? "text-amber-400" : "text-white/40")} />
-              <p className={cn("text-xs font-semibold leading-tight", isActive ? "text-amber-300" : "text-white/80")}>
-                {a.label}
-              </p>
-              <p className="text-[10px] text-white/40 leading-tight mt-0.5">{a.role}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      <AgentChatPanel agent={active} />
-
-      {user?.role === "admin" && <BookBackupsSection />}
+      <OperationsSections
+        user={user}
+        publishing={<BookBackupsSection />}
+        agents={<>
+          <AgentRoleGroups showFounderAgents={isFounder(user)} />
+          <AgentStructureTable showFounderAgents={isFounder(user)} />
+          {user?.role === "admin" && <DecisionAuditLog />}
+          <h2 className="text-lg font-bold text-white mb-3">Chat with Operations</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6">
+            {agents.map((a) => {
+              const isActive = a.name === active.name;
+              return (
+                <button
+                  key={a.name}
+                  onClick={() => setActive(a)}
+                  className={cn(
+                    "text-left p-3 rounded-xl border transition-all",
+                    isActive
+                      ? "bg-gradient-to-br from-amber-500/20 to-orange-500/10 border-amber-500/40"
+                      : "bg-slate-900 border-white/10 hover:border-white/25"
+                  )}
+                >
+                  <a.icon className={cn("w-4 h-4 mb-1.5", isActive ? "text-amber-400" : "text-white/40")} />
+                  <p className={cn("text-xs font-semibold leading-tight", isActive ? "text-amber-300" : "text-white/80")}>
+                    {a.label}
+                  </p>
+                  <p className="text-[10px] text-white/40 leading-tight mt-0.5">{a.role}</p>
+                </button>
+              );
+            })}
+          </div>
+          <AgentChatPanel agent={active} />
+        </>}
+      />
     </div>
   );
 }

@@ -11,13 +11,13 @@ const groups = [
   { label: 'Marketing', icon: Megaphone, ids: 'book_status_linkedin_draft chapter_finished_social_post daily_social_media_push hot_lead_sequence new_post_newsletter new_post_social_share new_member_to_crm new_member_onboarding new_user_welcome_from_sherry newsletter_signup_to_crm weekly_nurture_cycle' },
 ];
 
-export default function ActiveWorkflowGroups({ userId }) {
+export default function ActiveWorkflowGroups({ userId, category }) {
   const inventory = useQuery({ queryKey: ['workflow-master-inventory', userId], queryFn: () => masterRequest('discover') });
   const active = (inventory.data?.inventory ?? []).filter(row => row.snapshotStatus === 'Active at discovery');
 
-  return <section className="mb-6 space-y-3" aria-labelledby="operations-workflows">
+  return <section className="mb-6 space-y-3" aria-labelledby={`operations-workflows-${category}`}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 id="operations-workflows" className="text-lg font-bold text-foreground">Active Workflows</h2>
+      <h2 id={`operations-workflows-${category}`} className="text-lg font-bold text-foreground">Active Workflows</h2>
       <Button asChild variant="outline" size="sm"><Link to={workflowLink()}>Open Workflow Master</Link></Button>
     </div>
     {inventory.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading workflows…</p>
@@ -25,7 +25,7 @@ export default function ActiveWorkflowGroups({ userId }) {
       : <>
         <p className="text-sm text-muted-foreground">Active at discovery ({inventory.data.inventoryDate}). This is an inventory snapshot, not live run status.</p>
         <div className="space-y-2">
-          {groups.map(({ label, icon: Icon, ids }) => {
+          {groups.filter(({ label }) => label.toLowerCase() === category).map(({ label, icon: Icon, ids }) => {
             const members = ids.split(' ');
             const rows = active.filter(row => members.includes(row.id)).sort((a, b) => a.name.localeCompare(b.name));
             return <details key={label} className="group rounded-lg border border-border bg-card">
