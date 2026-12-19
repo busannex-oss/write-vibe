@@ -15,7 +15,7 @@ export default function CalendarMonthGrid({ month, eventsByDay, selectedDay, onS
     <div className="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
       <div className="grid grid-cols-7 border-b border-white/10">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="px-2 py-3 text-center text-xs font-medium uppercase tracking-wider text-white/40">{d}</div>
+          <div key={d} className="py-3 text-center text-[10px] font-medium uppercase text-white/50 sm:text-xs sm:tracking-wider">{d}</div>
         ))}
       </div>
       <div className="grid grid-cols-7">
@@ -27,9 +27,12 @@ export default function CalendarMonthGrid({ month, eventsByDay, selectedDay, onS
           return (
             <button
               key={key}
+              type="button"
+              aria-pressed={selected}
+              aria-label={`${format(day, 'MMMM d, yyyy')}, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}`}
               onClick={() => onSelectDay(key)}
               className={cn(
-                "min-h-[92px] border-b border-r border-white/5 p-2 text-left align-top transition-colors",
+                "flex min-h-[68px] min-w-0 flex-col items-stretch border-b border-r border-white/5 p-1 text-left transition-colors sm:min-h-[92px] sm:p-2",
                 outside ? "bg-slate-950/40 text-white/25" : "hover:bg-white/5 text-white/70",
                 selected && "bg-amber-500/10 ring-1 ring-inset ring-amber-500/40"
               )}
@@ -44,11 +47,11 @@ export default function CalendarMonthGrid({ month, eventsByDay, selectedDay, onS
                 {dayEvents.slice(0, 2).map((e) => (
                   <div key={e.id} className="flex items-center gap-1.5">
                     <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", EVENT_STYLES[e.type].dot)} />
-                    <span className="truncate text-[11px] text-white/60">{e.title}</span>
+                    <span className="hidden truncate text-[11px] text-white/60 sm:block">{e.title}</span>
                   </div>
                 ))}
                 {dayEvents.length > 2 && (
-                  <span className="text-[11px] text-white/40">+{dayEvents.length - 2} more</span>
+                  <span className="text-[10px] text-white/50">+{dayEvents.length - 2}<span className="hidden sm:inline"> more</span></span>
                 )}
               </div>
             </button>

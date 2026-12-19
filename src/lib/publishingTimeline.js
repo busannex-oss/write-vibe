@@ -9,20 +9,21 @@ const safeDate = (value) => {
 export const dayKey = (date) => format(date, "yyyy-MM-dd");
 
 export const EVENT_STYLES = {
-  release:    { label: "Release Date",   dot: "bg-emerald-400", chip: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
+  release:    { label: "Book Launch",   dot: "bg-emerald-400", chip: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
   kdp:        { label: "Amazon KDP",     dot: "bg-sky-400",     chip: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
   acx:        { label: "Audiobook ACX",  dot: "bg-violet-400",  chip: "bg-violet-500/15 text-violet-300 border-violet-500/30" },
-  social:     { label: "Social Post",    dot: "bg-amber-400",   chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  social:     { label: "Social Activity", dot: "bg-orange-400", chip: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
+  plan:       { label: "Planned Post",    dot: "bg-amber-400",  chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
 };
 
 /** Build a flat list of calendar events from books and social posts. */
-export function buildTimelineEvents(books = [], posts = []) {
+export function buildTimelineEvents(books = [], posts = [], plans = []) {
   const events = [];
 
   books.forEach((book) => {
     const release = safeDate(book.website_config?.release_date);
     if (release) {
-      events.push({ id: `${book.id}-release`, date: release, type: "release", title: `${book.title} launches`, meta: book.status });
+      events.push({ id: `${book.id}-release`, date: release, type: "release", title: `${book.title} launches`, bookId: book.id });
     }
     const kdp = safeDate(book.amazon_kdp_submitted_at);
     if (kdp) {
@@ -35,15 +36,20 @@ export function buildTimelineEvents(books = [], posts = []) {
   });
 
   posts.forEach((post) => {
-    const date = safeDate(post.posted_at) || safeDate(post.created_date);
+    const date = safeDate(post.posted_at);
     if (!date) return;
     events.push({
       id: `post-${post.id}`,
       date,
       type: "social",
-      title: (post.caption || "Social post").slice(0, 70),
-      meta: `${post.status} · ${(post.platforms || []).join(", ")}`,
+      title: post.caption || "Social post",
+      meta: [post.status === 'posted' ? 'Published' : post.status, ...(post.platforms || []), format(date, 'p')].filter(Boolean).join(' · '),
     });
+  });
+
+  plans.forEach(plan => {
+    const date = safeDate(plan.planned_date);
+    if (date) events.push({ id: `plan-${plan.id}`, date, type: 'plan', title: plan.caption, meta: plan.channel, plan });
   });
 
   return events.sort((a, b) => a.date - b.date);
