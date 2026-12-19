@@ -25,7 +25,7 @@ export default function PublishingCalendar() {
             <CalendarDays className="h-6 w-6 text-amber-400" />
             Publishing Calendar
           </h1>
-          <p className="mt-1 text-sm text-white/60">Track social posts, book launches, and publishing milestones in one place.</p>
+          <p className="mt-1 text-sm text-white/60">See scheduled blog posts, planned social posts, and book launch dates in one timeline.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button aria-label="Previous month" variant="ghost" size="icon" onClick={() => moveMonth(-1)} className="text-white/60 hover:text-white hover:bg-white/10">

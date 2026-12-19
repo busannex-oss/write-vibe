@@ -10,6 +10,7 @@ import { Plus, Eye, Pencil, Trash2, ExternalLink, CalendarDays } from "lucide-re
 import { format } from "date-fns";
 import BlogPostEditor from "@/components/blog/BlogPostEditor";
 import LinkedInShareCard from "@/components/blog/LinkedInShareCard";
+import { calendarEventsKey } from "@/components/calendar/useCalendarEvents";
 
 export default function BlogManager() {
   const qc = useQueryClient();
@@ -24,6 +25,7 @@ export default function BlogManager() {
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['blog-posts-admin'] });
     qc.invalidateQueries({ queryKey: ['blog-index'] });
+    qc.invalidateQueries({ queryKey: calendarEventsKey });
     setEditing(null);
   };
 

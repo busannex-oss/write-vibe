@@ -13,11 +13,12 @@ export const EVENT_STYLES = {
   kdp:        { label: "Amazon KDP",     dot: "bg-sky-400",     chip: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
   acx:        { label: "Audiobook ACX",  dot: "bg-violet-400",  chip: "bg-violet-500/15 text-violet-300 border-violet-500/30" },
   social:     { label: "Social Activity", dot: "bg-orange-400", chip: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
-  plan:       { label: "Planned Post",    dot: "bg-amber-400",  chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  plan:       { label: "Planned Social Post", dot: "bg-amber-400", chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  scheduled:  { label: "Scheduled Blog Post", dot: "bg-rose-400", chip: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
 };
 
-/** Build a flat list of calendar events from books and social posts. */
-export function buildTimelineEvents(books = [], posts = [], plans = []) {
+/** Build a flat list of calendar events from book and promotion schedules. */
+export function buildTimelineEvents(books = [], posts = [], plans = [], scheduledPosts = []) {
   const events = [];
 
   books.forEach((book) => {
@@ -50,6 +51,12 @@ export function buildTimelineEvents(books = [], posts = [], plans = []) {
   plans.forEach(plan => {
     const date = safeDate(plan.planned_date);
     if (date) events.push({ id: `plan-${plan.id}`, date, type: 'plan', title: plan.caption, meta: plan.channel, plan });
+  });
+
+  scheduledPosts.forEach(post => {
+    const date = safeDate(post.scheduled_for);
+    if (post.status !== 'scheduled' || !date) return;
+    events.push({ id: `scheduled-${post.id}`, date, type: 'scheduled', title: post.title, meta: format(date, 'p') });
   });
 
   return events.sort((a, b) => a.date - b.date);
