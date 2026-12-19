@@ -1,37 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { ai } from "@/lib/ai";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  User, 
-  CreditCard, 
-  Palette,
-  Bell,
-  Shield,
-  Loader2,
-  Check,
-  Upload,
-  Crown,
-  Sparkles,
-  Facebook,
-  Twitter,
-  Instagram,
-  Linkedin,
-  Youtube,
-  FileText
-} from "lucide-react";
-import { motion } from "framer-motion";
-import { Link, useSearchParams } from "react-router-dom";
+import { User, CreditCard, Bell, Loader2, Check, Upload, Crown, Facebook, Twitter, Instagram, Linkedin, Youtube } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import WorkflowMaster from "@/components/workflowmaster/WorkflowMaster";
-import { createPageUrl } from "@/utils";
+import SettingsNavigation, { settingsSelection } from "@/components/settings/SettingsNavigation";
 import AIGenerateButton from "@/components/AIGenerateButton";
 import HeroImageManager from "@/components/HeroImageManager";
 import WhiteLabelBranding from "@/components/WhiteLabelBranding";
@@ -53,8 +33,7 @@ const SOCIAL_PLATFORMS = [
 
 export default function Settings() {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState("profile");
-  const [settingsParams, setSettingsParams] = useSearchParams();
+  const [settingsParams] = useSearchParams();
   const [saving, setSaving] = useState(false);
   const [generatingBio, setGeneratingBio] = useState(false);
 
@@ -188,56 +167,18 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
     );
   }
 
+  const selection = settingsSelection(user, settingsParams);
+  const { active } = selection;
+
   return (
-    <div className="p-6 lg:p-8">
-      {/* Header */}
-      <div className="mb-8">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="mb-6">
         <h1 className="text-2xl lg:text-3xl font-bold text-white">Settings</h1>
-        <p className="text-white/50 mt-1">Manage your account and preferences</p>
       </div>
+      <SettingsNavigation selection={selection} params={settingsParams} />
 
-      <Tabs value={user?.role === 'admin' && settingsParams.get('tab') === 'workflow-master' ? 'workflow-master' : activeTab} onValueChange={value => {
-        if (value !== 'workflow-master') setActiveTab(value);
-        if (value === 'workflow-master' || settingsParams.has('tab')) {
-          const next = new URLSearchParams(settingsParams);
-          next.delete('workflow');
-          if (value === 'workflow-master') next.set('tab', value); else next.delete('tab');
-          setSettingsParams(next);
-        }
-      }}>
-        <TabsList className="h-auto flex-wrap justify-start bg-white/5 border border-white/10 mb-6">
-          <TabsTrigger value="profile" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
-            <User className="w-4 h-4 mr-2" />
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="pib" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
-            <FileText className="w-4 h-4 mr-2" />
-            PIB Questionnaire
-          </TabsTrigger>
-          <TabsTrigger value="billing" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
-            <CreditCard className="w-4 h-4 mr-2" />
-            Billing
-          </TabsTrigger>
-          <TabsTrigger value="appearance" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
-            <Palette className="w-4 h-4 mr-2" />
-            Appearance
-          </TabsTrigger>
-          <TabsTrigger value="website" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
-            <Sparkles className="w-4 h-4 mr-2" />
-            Website
-          </TabsTrigger>
-          {user?.subscription_tier === "white_label" && (
-            <TabsTrigger value="branding" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
-              <Palette className="w-4 h-4 mr-2" />
-              Branding
-            </TabsTrigger>
-          )}
-        {user?.role === 'admin' && <TabsTrigger value="workflow-master" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">Workflow Master</TabsTrigger>}
-        </TabsList>
-        {user?.role === 'admin' && <TabsContent value="workflow-master"><WorkflowMaster userId={user.id} /></TabsContent>}
-
-        {/* Profile Tab */}
-        <TabsContent value="profile" className="space-y-6">
+      <div>
+        {active === 'profile' && <div className="space-y-6">
           {/* Author Profile */}
           <Card className="bg-white/5 border-white/10">
             <CardHeader>
@@ -395,15 +336,11 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
               </>
             )}
           </Button>
-        </TabsContent>
+        </div>}
 
-        {/* PIB Tab */}
-        <TabsContent value="pib" className="space-y-6">
-          <PIBQuestionnaire user={user} />
-        </TabsContent>
+        {active === 'pib' && <PIBQuestionnaire user={user} />}
 
-        {/* Billing Tab */}
-        <TabsContent value="billing" className="space-y-6">
+        {active === 'billing' && <div className="space-y-6">
           {/* Current Plan */}
           <Card className="bg-gradient-to-br from-amber-500/10 to-orange-500/5 border-amber-500/30">
             <CardContent className="py-6">
@@ -477,7 +414,7 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
               <CardTitle className="text-white">Payment Methods</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-3">
                 <Button variant="outline" className="border-white/20 text-white hover:bg-white/10">
                   <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal" className="h-5 mr-2" />
                   Apple Pay
@@ -492,34 +429,20 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
+        </div>}
 
-        {/* Appearance Tab */}
-        <TabsContent value="appearance" className="space-y-6">
-          <HeroImageManager />
-        </TabsContent>
-
-        {user?.role === 'admin' && <div className="mt-6"><ConversationCoreSettings /></div>}
-
-        {/* Website Tab */}
-        <TabsContent value="website" className="space-y-6">
-          <WebsiteBranding 
-            user={user} 
-            onUpdate={() => {
-              queryClient.invalidateQueries({ queryKey: ['user'] });
-              // Force a full page reload to update the logo everywhere
-              window.location.reload();
-            }} 
-          />
-        </TabsContent>
-
-        {/* White Label Branding Tab */}
-        {user?.subscription_tier === "white_label" && (
-          <TabsContent value="branding" className="space-y-6">
-            <WhiteLabelBranding user={user} onUpdate={() => queryClient.invalidateQueries({ queryKey: ['user'] })} />
-          </TabsContent>
-        )}
-      </Tabs>
+        {active === 'appearance' && <HeroImageManager />}
+        {active === 'website' && <WebsiteBranding
+          user={user}
+          onUpdate={() => {
+            queryClient.invalidateQueries({ queryKey: ['user'] });
+            window.location.reload();
+          }}
+        />}
+        {active === 'branding' && <WhiteLabelBranding user={user} onUpdate={() => queryClient.invalidateQueries({ queryKey: ['user'] })} />}
+        {active === 'workflow-master' && <WorkflowMaster userId={user.id} />}
+        {active === 'conversation' && <ConversationCoreSettings />}
+      </div>
     </div>
   );
 }

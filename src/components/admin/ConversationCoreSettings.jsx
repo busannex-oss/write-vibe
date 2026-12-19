@@ -9,12 +9,11 @@ const call = async data => (await base44.functions.invoke('conversationSettings'
 
 export default function ConversationCoreSettings() {
   const cache = useQueryClient();
-  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const { data, isPending, isError, refetch } = useQuery({ queryKey: key, queryFn: () => call({ action: 'read' }), enabled: open, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
+  const { data, isPending, isError, refetch } = useQuery({ queryKey: key, queryFn: () => call({ action: 'read' }), retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
 
   async function commit(action, revision_id) {
     setBusy(true); setNotice(''); setError('');
@@ -26,9 +25,9 @@ export default function ConversationCoreSettings() {
     } finally { setBusy(false); }
   }
 
-  return <details className="rounded-xl border border-white/15 bg-white/5 p-4 text-white" onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary className="cursor-pointer font-semibold">Conversation Core · Admin settings</summary>
-    {!open ? null : isPending ? <p role="status" className="mt-3">Loading conversation policy…</p> : isError && !data ? <p role="alert" className="mt-3">Couldn’t load policy. <button className="underline" onClick={() => refetch()}>Try again</button></p> : <div className="mt-4 space-y-4">
+  return <section className="rounded-xl border border-white/15 bg-white/5 p-4 text-white" aria-labelledby="conversation-core-heading">
+    <h2 id="conversation-core-heading" className="text-xl font-semibold">Conversation Core</h2>
+    {isPending ? <p role="status" className="mt-3">Loading conversation policy…</p> : isError && !data ? <p role="alert" className="mt-3">Couldn’t load policy. <button className="underline" onClick={() => refetch()}>Try again</button></p> : <div className="mt-4 space-y-4">
       <p className="text-sm text-white/70">MMJ-ICII-20261003-001 · v{data.version}. Controls apply to signed-in customer support, not other agents. Guests use existing help pages.</p>
       <ConversationPolicyFields values={draft ?? data.effective} defaults={data.defaults} active={data.effective} disabled={busy} onChange={setDraft} />
       <div className="flex flex-wrap gap-2">
@@ -52,5 +51,5 @@ export default function ConversationCoreSettings() {
         {data.operations?.map(event => <p key={event.id} className="break-words border-t border-white/15 py-2 text-xs">{new Date(event.at).toLocaleString()} · {event.state.replaceAll('_', ' ')}{Number.isFinite(event.ms) ? ` · ${event.ms} ms` : ''} · Policy {event.revision} · Receipt {event.id}</p>)}
       </details>
     </div>}
-  </details>;
+  </section>;
 }
