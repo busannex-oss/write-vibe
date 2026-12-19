@@ -37,6 +37,7 @@ import WhiteLabelBranding from "@/components/WhiteLabelBranding";
 import WebsiteBranding from "@/components/WebsiteBranding";
 import EmailPreferences from "@/components/EmailPreferences";
 import PIBQuestionnaire from "@/components/pib/PIBQuestionnaire";
+import ConversationCoreSettings from "@/components/admin/ConversationCoreSettings";
 
 const SOCIAL_PLATFORMS = [
   { id: "facebook", name: "Facebook", icon: Facebook },
@@ -485,6 +486,8 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
         <TabsContent value="appearance" className="space-y-6">
           <HeroImageManager />
         </TabsContent>
+
+        {user?.role === 'admin' && <div className="mt-6"><ConversationCoreSettings /></div>}
 
         {/* Website Tab */}
         <TabsContent value="website" className="space-y-6">

@@ -1,0 +1,41 @@
+{
+  "name": "ConversationReceipt",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "type": "string"
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "policy_revision": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "started",
+        "reply_prepared",
+        "reply_unavailable"
+      ]
+    },
+    "duration_ms": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "request_id",
+    "actor_id",
+    "state"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

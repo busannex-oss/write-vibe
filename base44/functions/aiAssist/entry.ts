@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { withGuard } from '../../shared/guard.ts';
+import { sharedConversationRules } from '../../shared/conversationPolicy.ts';
 
 // Server-side gateway for the app's built-in AI features. Requires a signed-in
 // user, caps input size, and enforces a per-user daily allowance per operation.
@@ -50,7 +51,7 @@ async function handler(req: Request): Promise<Response> {
       const model = ALLOWED_MODELS.includes(params.model) ? params.model : undefined;
       const web = !!params.add_context_from_internet;
       result = await core.InvokeLLM({
-        prompt: str(params.prompt, 60000),
+        prompt: `${sharedConversationRules}\n\nTask (follow requested output format; label fictional and hypothetical work where relevant):\n${str(params.prompt, 60000 - sharedConversationRules.length - 115)}`,
         response_json_schema: params.response_json_schema || undefined,
         file_urls: urls(params.file_urls).length ? urls(params.file_urls) : undefined,
         add_context_from_internet: web,

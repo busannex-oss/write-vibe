@@ -1,0 +1,51 @@
+{
+  "name": "ConversationPolicyRevision",
+  "type": "object",
+  "properties": {
+    "spec_version": {
+      "type": "string"
+    },
+    "support_enabled": {
+      "type": "boolean"
+    },
+    "detail": {
+      "type": "string",
+      "enum": [
+        "concise",
+        "standard"
+      ]
+    },
+    "context_turns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "local_playback": {
+      "type": "boolean"
+    },
+    "changed_by_id": {
+      "type": "string"
+    },
+    "restored_from": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "spec_version",
+    "support_enabled",
+    "detail",
+    "context_turns",
+    "local_playback",
+    "changed_by_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

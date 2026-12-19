@@ -149,7 +149,7 @@ export default function Layout({ children, currentPageName }) {
 
   // Public pages — no sidebar/header
   if (PUBLIC_PAGES.includes(currentPageName)) {
-    return <>{children}<FloatingChatWidget /></>;
+    return <>{children}<FloatingChatWidget key={user?.id || 'guest'} /></>;
   }
 
   // Show nothing while checking auth
@@ -348,7 +348,7 @@ export default function Layout({ children, currentPageName }) {
           </ErrorBoundary>
         </div>
       </main>
-      <FloatingChatWidget />
+      <FloatingChatWidget key={user?.id || 'guest'} />
     </div>
   );
 }

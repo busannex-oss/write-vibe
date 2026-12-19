@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
-import { MessageSquare, X, Send, Volume2, VolumeX, Sparkles } from "lucide-react";
+import { MessageSquare, X, Send, Volume2, VolumeX } from "lucide-react";
+import { Link } from 'react-router-dom';
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import ChatMessage from "@/components/chat/ChatMessage";
@@ -11,36 +12,55 @@ const SESSION_KEY = 'sherry_session_id';
 const GREETED_KEY = 'sherry_greeted';
 const SEEN_KEY = 'sherry_seen_before';
 
-const buildWelcome = (firstName, returning) => ({
+const buildWelcome = () => ({
   role: 'agent',
-  content: firstName
-    ? `${returning ? 'Welcome back' : 'Hey'}, ${firstName}! 👋 It's Sherry. I've got your projects pulled up — what are we working on today?`
-    : returning
-      ? "Well hey, welcome back! 👋 It's Sherry Givens. Good to see you again — what can I help you with today?"
-      : "Hey there! 👋 I'm Sherry Givens — I'm here to help you make the most of Write Vibe. Whether you're just starting your first book or you're deep in the publishing weeds, I've got you. So — what are you working on these days?",
+  local: true,
+  content: "I’m Sherry, Write Vibe’s AI support guide. What can I help you find or understand?",
 });
 
 export default function FloatingChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState(() => [buildWelcome()]);
+  const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState('');
   const [greeting, setGreeting] = useState(null);
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  const launcherRef = useRef(null);
+  const speechRef = useRef(null);
+  const speechAllowed = useRef(false);
+  const voicePreference = useRef(false);
+  const pending = useRef(false);
+
+  const stopVoice = () => {
+    if (speechRef.current) window.speechSynthesis?.cancel();
+    speechRef.current = null;
+  };
+  const speak = (text) => {
+    if (!speechAllowed.current || !voicePreference.current) return;
+    const voice = window.speechSynthesis?.getVoices().find(v => v.localService && /^en(?:-|$)/i.test(v.lang));
+    if (!voice || !window.SpeechSynthesisUtterance) { setVoiceNotice('No on-device English voice is available. You can read replies below.'); return; }
+    stopVoice();
+    const spoken = new SpeechSynthesisUtterance(text);
+    spoken.voice = voice;
+    spoken.onend = () => { if (speechRef.current === spoken) speechRef.current = null; };
+    spoken.onerror = () => { if (speechRef.current === spoken) { speechRef.current = null; setVoiceNotice('Playback was unavailable. The text reply is still here.'); } };
+    speechRef.current = spoken;
+    window.speechSynthesis.speak(spoken);
+  };
+  const close = () => {
+    stopVoice(); voicePreference.current = false; setVoiceEnabled(false); setVoiceNotice(''); setIsOpen(false);
+    requestAnimationFrame(() => launcherRef.current?.focus());
+  };
+  useEffect(() => () => { if (speechRef.current) window.speechSynthesis?.cancel(); speechRef.current = null; voicePreference.current = false; }, []);
+  useEffect(() => { if (isOpen && !loading) inputRef.current?.focus(); }, [isOpen, loading]);
 
   // Greet + log every visitor once per browser session
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    let history = null;
-    if (saved) {
-      try { history = JSON.parse(saved); } catch { history = null; }
-    }
-
-    if (sessionStorage.getItem(GREETED_KEY)) {
-      setMessages(history?.length ? history : [buildWelcome(null, !!localStorage.getItem(SEEN_KEY))]);
-      return;
-    }
+    localStorage.removeItem(STORAGE_KEY); // Discard legacy shared transcripts.
+    if (sessionStorage.getItem(GREETED_KEY)) return;
 
     let sessionId = sessionStorage.getItem(SESSION_KEY);
     if (!sessionId) {
@@ -56,57 +76,40 @@ export default function FloatingChatWidget() {
       page: window.location.pathname,
       referrer: document.referrer || '',
       returning,
-    }).then((res) => {
-      const welcome = buildWelcome(res.data?.first_name || null, returning);
-      setMessages(history?.length ? [...history, welcome] : [welcome]);
-      setGreeting(welcome.content);
-    }).catch(() => {
-      const welcome = buildWelcome(null, returning);
-      setMessages(history?.length ? history : [welcome]);
-      setGreeting(welcome.content);
-    });
+    }).catch(() => {});
+    setGreeting(buildWelcome().content);
   }, []);
-
-  useEffect(() => {
-    if (messages.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-20)));
-    }
-  }, [messages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
   const handleSend = async () => {
-    if (!input.trim() || loading) return;
+    if (!input.trim() || pending.current) return;
+    if (navigator.onLine === false) { setVoiceNotice('You’re offline. Your message wasn’t sent.'); return; }
     const userMessage = { role: 'user', content: input.trim() };
-    const newMessages = [...messages, userMessage];
+    const newMessages = [...messages, userMessage].slice(-20);
+    pending.current = true;
+    stopVoice();
+    setVoiceNotice('');
     setMessages(newMessages);
-    setInput("");
+    setInput('');
     setLoading(true);
-
     try {
-      const response = await base44.functions.invoke('customerServiceChat', {
-        messages: newMessages.slice(-10),
-        enableVoice: voiceEnabled,
-      });
-      const agentMessage = {
-        role: 'agent',
-        content: response.data?.text || "I apologize, I had trouble processing that. Could you try again?",
-        audioUrl: response.data?.audio_url || null,
-      };
+      const { data } = await base44.functions.invoke('customerServiceChat', { messages: newMessages.filter(m => !m.local).slice(-10) });
+      if (!data?.text) throw new Error();
+      speechAllowed.current = data.playback_allowed === true;
+      const agentMessage = { role: 'agent', content: data.text, audioUrl: speechAllowed.current, local: !speechAllowed.current && data.delivery !== 'ai' };
       setMessages(prev => [...prev, agentMessage]);
-
-      if (voiceEnabled && agentMessage.audioUrl) {
-        const audio = new Audio(agentMessage.audioUrl);
-        audio.play().catch(() => {});
-      }
+      speak(data.text);
+      if (voicePreference.current && !speechAllowed.current) setVoiceNotice('Read-aloud is unavailable for this reply.');
     } catch (err) {
-      setMessages(prev => [...prev, {
-        role: 'agent',
-        content: "I'm having trouble connecting right now. Please try again in a moment!",
-      }]);
+      setMessages(messages);
+      setInput(userMessage.content);
+      const text = err.response?.data?.error;
+      setVoiceNotice(typeof text === 'string' ? text : 'Couldn’t get a reply. Your message is still in the box.');
     } finally {
+      pending.current = false;
       setLoading(false);
     }
   };
@@ -126,6 +129,7 @@ export default function FloatingChatWidget() {
       <AnimatePresence>
         {!isOpen && (
           <motion.button
+            ref={launcherRef}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
@@ -142,6 +146,9 @@ export default function FloatingChatWidget() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            role="region"
+            aria-label="Write Vibe support chat"
+            onKeyDown={e => { if (e.key === 'Escape') close(); }}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -158,19 +165,22 @@ export default function FloatingChatWidget() {
                 </div>
                 <div>
                   <p className="font-semibold text-white text-sm">Sherry Givens</p>
-                  <p className="text-xs text-green-400">● Customer Service • Online</p>
+                  <p className="text-xs text-white/70">AI customer support</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => setVoiceEnabled(!voiceEnabled)}
+                  onClick={() => { const next = !voiceEnabled; voicePreference.current = next; setVoiceEnabled(next); if (!next) stopVoice(); }}
+                  aria-label="Read replies aloud"
+                  aria-pressed={voiceEnabled}
                   className={cn("p-2 rounded-lg transition-colors", voiceEnabled ? "text-amber-400 bg-amber-400/10" : "text-white/40 hover:bg-white/10")}
                   title={voiceEnabled ? "Voice on" : "Voice off"}
                 >
                   {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                 </button>
                 <button
-                  onClick={() => setIsOpen(false)}
+                  onClick={close}
+                  aria-label="Close customer service chat"
                   className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   <X className="w-4 h-4" />
@@ -179,17 +189,12 @@ export default function FloatingChatWidget() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3" role="log" aria-label="Conversation" aria-live="polite">
               {messages.map((msg, idx) => (
                 <ChatMessage
                   key={idx}
                   message={msg}
-                  onReplay={() => {
-                    if (msg.audioUrl) {
-                      const audio = new Audio(msg.audioUrl);
-                      audio.play().catch(() => {});
-                    }
-                  }}
+                  onReplay={() => { voicePreference.current = true; setVoiceEnabled(true); speak(msg.content); }}
                 />
               ))}
               {loading && (
@@ -207,9 +212,16 @@ export default function FloatingChatWidget() {
               <div ref={messagesEndRef} />
             </div>
 
+            <div className="px-3 pt-2 text-xs text-white/75">
+              <Link to="/FAQ" onClick={close} className="underline mr-4">FAQ</Link><Link to="/Contact" onClick={close} className="underline">Contact the team</Link>
+              <p role="status" className="mt-1">{loading ? 'Preparing a reply…' : voiceNotice}</p>
+            </div>
             {/* Input */}
             <div className="p-3 border-t border-white/10 flex gap-2">
               <input
+                ref={inputRef}
+                aria-label="Message for customer support"
+                maxLength={1000}
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSend())}
@@ -219,6 +231,7 @@ export default function FloatingChatWidget() {
               />
               <button
                 onClick={handleSend}
+                aria-label="Send message"
                 disabled={loading || !input.trim()}
                 className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-90 disabled:opacity-40 transition-opacity flex items-center justify-center"
               >
