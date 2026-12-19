@@ -5,6 +5,27 @@ import { routeArea } from '../../shared/agentRouting.ts';
 
 const HIGH_RISK = ['publish', 'email', 'spend'];
 
+const CHIEF_OF_STAFF = { key: 'personal_executive_assistant', name: 'Alexandar Sterling' };
+
+// A blocked task is reported to its team lead and handed to the Chief of Staff to unblock.
+async function escalateBlocker(svc, task, lead, reason) {
+  const at = new Date().toISOString();
+  await svc.entities.AgentTask.update(task.id, {
+    observers: [...new Set([...(task.observers || []), CHIEF_OF_STAFF.name])],
+    history: [...(task.history || []),
+      { at, event: 'Failed', by: task.agent_name || 'Agent' },
+      { at, event: `Blocker reported to ${lead} and escalated to Chief of Staff (${CHIEF_OF_STAFF.name})`, by: task.agent_name || 'Agent' }]
+  });
+  await svc.entities.AgentTask.create({
+    title: `Unblock: ${task.title}`,
+    instructions: `${task.agent_name || 'An agent'} (${task.area}) is blocked on the task "${task.title}" (id ${task.id}). Team lead: ${lead}.\nReason: ${reason}\nOriginal instructions: ${task.instructions || 'None'}\n\nRecommend how to unblock it: who should act, what they need, and whether the founder must decide.`,
+    area: 'general', action_type: 'analyze', risk: 'low',
+    agent_key: CHIEF_OF_STAFF.key, agent_name: CHIEF_OF_STAFF.name,
+    book_id: task.book_id, owner_email: task.owner_email, status: 'queued',
+    history: [{ at, event: `Escalated by ${task.agent_name || 'Agent'}`, by: 'Agent Router' }]
+  });
+}
+
 async function runTask(svc, original) {
   // Route every task to its owning agent and team reviewer before work starts
   const route = routeArea(original.area, HIGH_RISK.includes(original.action_type));
@@ -42,6 +63,7 @@ Instructions: ${task.instructions || 'Use your best judgment.'}${bookContext}`
     return 'completed';
   } catch (e) {
     await svc.entities.AgentTask.update(task.id, { status: 'failed', error: e.message, history: stamp('Failed') });
+    if (task.agent_key !== CHIEF_OF_STAFF.key) await escalateBlocker(svc, task, route.reviewer, e.message);
     return 'failed';
   }
 }
