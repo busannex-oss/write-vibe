@@ -1,101 +1,38 @@
-const CACHE_NAME = 'writevibe-v3';
-const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/offline.html',
-];
+// MMJ-UAPHPS-20261027-001: cache no responses; remove only Write Vibe's legacy caches.
+const offlinePage = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Write Vibe | Connection unavailable</title>
+</head><body><main><h1>Connection unavailable</h1>
+<p>Write Vibe needs an internet connection. Reconnect and reload this page to try again.</p>
+<p>Offline edits are not synced automatically.</p></main></body></html>`;
 
-// Dev-only paths that must NEVER be cached (Vite serves these fresh)
-const DEV_PATH_PATTERNS = [
-  /\/src\//,
-  /\/node_modules\/\.vite\//,
-  /\/@vite\//,
-  /\/@react-refresh/,
-  /\/@fs\//,
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS))
-  );
-  self.skipWaiting();
-});
+self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()));
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => /^writevibe-v\d+$/.test(name)).map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method !== 'GET' || request.mode !== 'navigate') return;
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin || /^\/(api|functions)(\/|$)/.test(url.pathname)) return;
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') return;
-
-  // Skip cross-origin (except base44 logo)
-  if (url.origin !== location.origin && !url.href.startsWith('https://base44.com')) return;
-
-  // Skip API / backend function calls — never cache
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/functions/')) return;
-
-  // Skip Vite dev paths and HMR chunks — always go to network
-  if (DEV_PATH_PATTERNS.some(re => re.test(url.pathname))) return;
-
-  // Skip hashed JS/CSS chunks in dev (they change on every HMR); only cache in prod
-  const isJsOrCss = /\.(js|css)(\?|$)/.test(url.pathname);
-  if (isJsOrCss && url.pathname.includes('/assets/')) {
-    // Production hashed assets — cache-first is safe
-    event.respondWith(
-      caches.match(request).then(cached => {
-        const networkFetch = fetch(request).then(response => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then(c => c.put(request, clone));
-          }
-          return response;
-        }).catch(() => cached);
-        return cached || networkFetch;
-      })
-    );
-    return;
-  }
-
-  // Navigation requests: network-first, fallback to cached index, then offline page
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(c => c.put(request, clone));
-          return response;
-        })
-        .catch(() =>
-          caches.match('/index.html').then(r => r || caches.match('/offline.html'))
-        )
-    );
-    return;
-  }
-
-  // Other static assets (fonts, images, svg): cache-first, update in background
-  event.respondWith(
-    caches.match(request).then(cached => {
-      const networkFetch = fetch(request).then(response => {
-        if (response.ok) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(c => c.put(request, clone));
-        }
-        return response;
-      }).catch(() => cached);
-      return cached || networkFetch;
-    })
-  );
+  event.respondWith(fetch(request).catch(() => new Response(offlinePage, {
+    status: 503,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'Content-Security-Policy': "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  })));
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
 });

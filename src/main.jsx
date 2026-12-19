@@ -13,12 +13,12 @@ if ('serviceWorker' in navigator) {
     // In dev, unregister any stale SW and clear caches so Vite HMR/chunks aren't served stale
     navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
     if (window.caches) {
-      caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+      caches.keys().then(keys => Promise.all(keys.filter(key => /^writevibe-v\d+$/.test(key)).map(key => caches.delete(key))));
     }
   } else {
     window.addEventListener('load', () => {
       navigator.serviceWorker
-        .register('/sw.js')
+        .register('/sw.js', { updateViaCache: 'none' })
         .then((reg) => {
           // Poll for updates every 5 minutes
           setInterval(() => {
