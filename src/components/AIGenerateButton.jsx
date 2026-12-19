@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 
 export default function AIGenerateButton({ 
   onClick, 
-  loading = false, 
+  loading = false,
+  disabled = false,
   size = "sm",
   className = "",
   label = "AI Generate",
@@ -16,7 +17,7 @@ export default function AIGenerateButton({
       type="button"
       size={size}
       onClick={onClick}
-      disabled={loading}
+      disabled={disabled || loading}
       className={cn(
         "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0",
         className

@@ -8,18 +8,22 @@ export default function PIBQuestionnaire({ user }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
 
-  const { data: pibs = [], isLoading } = useQuery({
-    queryKey: ['pib', user?.email],
-    queryFn: () => base44.entities.PIBQuestionnaire.filter({}, '-created_date', 1),
-    enabled: !!user,
+  const queryKey = ['pib', user?.id];
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey,
+    queryFn: () => base44.entities.PIBQuestionnaire.filter({ created_by_id: user.id }, { sort: '-created_date', limit: 1 }),
+    enabled: !!user?.id,
   });
 
-  const existingPIB = pibs[0];
+  const existingPIB = data?.items?.[0];
 
-  const handleSaved = () => {
+  const handleSaved = (record) => {
+    queryClient.setQueryData(queryKey, { items: [record] });
     setEditing(false);
-    queryClient.invalidateQueries({ queryKey: ['pib', user?.email] });
   };
+
+  if (!user?.id) return <p className="text-sm text-white/70">Sign in to work on your Blueprint.</p>;
+  if (isError && !data) return <p role="alert" className="text-sm text-white/80">Couldn’t load your Blueprint. <button type="button" className="underline" onClick={() => refetch()}>Try again</button></p>;
 
   if (isLoading) {
     return (
@@ -30,7 +34,7 @@ export default function PIBQuestionnaire({ user }) {
   }
 
   if (!existingPIB || editing) {
-    return <PIBForm user={user} existingPIB={existingPIB} onSaved={handleSaved} onCancel={() => setEditing(false)} />;
+    return <PIBForm key={user.id} user={user} existingPIB={existingPIB} onSaved={handleSaved} onCancel={() => setEditing(false)} />;
   }
 
   return <PIBSummary pib={existingPIB} onEdit={() => setEditing(true)} />;

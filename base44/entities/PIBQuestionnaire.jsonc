@@ -115,11 +115,47 @@
     "user_email"
   ],
   "rls": {
-    "create": {},
+    "create": {
+      "$or": [
+        {
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "data.user_email": "{{user.email}}"
+            }
+          ]
+        },
+        {
+          "$and": [
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            },
+            {
+              "data.user_email": "{{user.email}}"
+            }
+          ]
+        }
+      ]
+    },
     "read": {
       "$or": [
         {
-          "created_by": "{{user.email}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
         },
         {
           "user_condition": {
@@ -131,7 +167,16 @@
     "update": {
       "$or": [
         {
-          "created_by": "{{user.email}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
         },
         {
           "user_condition": {
@@ -143,7 +188,16 @@
     "delete": {
       "$or": [
         {
-          "created_by": "{{user.email}}"
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "created_by_id": "{{user.id}}"
+            }
+          ]
         },
         {
           "user_condition": {

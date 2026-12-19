@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Check } from "lucide-react";
 import AIGenerateButton from "@/components/AIGenerateButton";
+import PIBImport from "@/components/pib/PIBImport";
+import { PIB_FIELDS } from "@/components/pib/blueprintSource";
 
 const EMPTY_PIB = {
   pen_name: "", author_bio: "", writing_style: "", author_voice: "",
@@ -22,6 +24,9 @@ const parseArray = (val) => val ? val.split(',').map(s => s.trim()).filter(Boole
 export default function PIBForm({ user, existingPIB, onSaved, onCancel }) {
   const [saving, setSaving] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const busy = saving || regenerating || importing;
   const [form, setForm] = useState({
     ...EMPTY_PIB,
     ...existingPIB,
@@ -32,25 +37,29 @@ export default function PIBForm({ user, existingPIB, onSaved, onCancel }) {
   const update = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
 
   const handleSave = async () => {
+    if (!user?.email || busy) return;
     setSaving(true);
+    setSaveError("");
     try {
+      const fields = Object.fromEntries(Object.entries(PIB_FIELDS)
+        .filter(([key, rule]) => !rule.enum || rule.enum.includes(form[key]))
+        .map(([key]) => [key, form[key]]));
       const data = {
-        ...form,
+        ...fields,
         user_email: user.email,
         status: "completed",
         completed_at: new Date().toISOString(),
         version: (existingPIB?.version || 0) + 1,
       };
-      if (existingPIB) {
-        await base44.entities.PIBQuestionnaire.update(existingPIB.id, data);
-      } else {
-        await base44.entities.PIBQuestionnaire.create(data);
-      }
-      onSaved();
-    } catch (err) {
-      console.error("Error saving PIB:", err);
+      const saved = existingPIB
+        ? await base44.entities.PIBQuestionnaire.update(existingPIB.id, data)
+        : await base44.entities.PIBQuestionnaire.create(data);
+      onSaved(saved);
+    } catch {
+      setSaveError("We couldn't save your Blueprint. Your draft is still here; please try again.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   const handleRegenerate = async () => {
@@ -119,13 +128,16 @@ Based on the information above, enrich and clarify the author's PIB. Fill in or 
               {existingPIB ? "Refine Your Personal Intelligence Blueprint" : "Establish Your Personal Intelligence Blueprint"}
             </CardTitle>
             <CardDescription className="text-white/50 mt-1">
-              Your original voice and source of truth — the foundation for every book you create. This does not change.
+              Capture the voice, goals, and preferences that guide your writing in Write Vibe.
             </CardDescription>
           </div>
-          <AIGenerateButton onClick={handleRegenerate} loading={regenerating} label="Regenerate with AI" size="sm" />
+          <AIGenerateButton onClick={handleRegenerate} loading={regenerating} disabled={busy} label="Regenerate with AI" size="sm" />
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
+        <PIBImport busy={importing} disabled={saving || regenerating} onBusyChange={setImporting}
+          onDraft={fields => setForm(prev => ({ ...prev, ...fields }))} />
+        <fieldset className="min-w-0 space-y-6" disabled={busy}>
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-amber-400 uppercase tracking-wide">Author Identity</h3>
           <div>
@@ -236,12 +248,14 @@ Based on the information above, enrich and clarify the author's PIB. Fill in or 
           </div>
         </div>
 
+        </fieldset>
+        {saveError && <p role="alert" className="text-sm text-red-300">{saveError}</p>}
         <div className="flex gap-3 pt-2">
-          <Button onClick={handleSave} disabled={saving} className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0">
+          <Button onClick={handleSave} disabled={busy} className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0">
             {saving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving...</> : <><Check className="w-4 h-4 mr-2" />Save PIB</>}
           </Button>
           {existingPIB && (
-            <Button variant="outline" onClick={onCancel} className="border-white/20 text-white hover:bg-white/10">
+            <Button variant="outline" onClick={onCancel} disabled={busy} className="border-white/20 text-white hover:bg-white/10">
               Cancel
             </Button>
           )}
