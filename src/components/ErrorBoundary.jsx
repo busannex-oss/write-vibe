@@ -7,33 +7,28 @@ import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
+    this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
-  componentDidCatch(error, errorInfo) {
-    this.setState({ errorInfo });
+  componentDidCatch() {
     // Preventative: dedupe render errors so a loop doesn't flood the log
-    const dedupeKey = `render:${this.props.componentName || "unknown"}:${error?.message}`;
-    if (!shouldLogError(dedupeKey)) return;
-    try {
-      base44.entities.ErrorLog.create({
-        error_type: "render",
-        message: error?.message || String(error),
-        stack: errorInfo?.componentStack || error?.stack || "",
-        page: window.location.pathname + window.location.search,
-        component: this.props.componentName || "unknown",
-        severity: "critical",
-        context: JSON.stringify({ url: window.location.href })
-      });
-    } catch (_) {}
+    const component = this.props.componentName || "unknown";
+    if (!shouldLogError(`render:${component}`)) return;
+    base44.entities.ErrorLog.create({
+      error_type: "render",
+      message: "Page failed to render",
+      page: window.location.pathname,
+      component,
+      severity: "critical"
+    }).catch(() => {});
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    this.setState({ hasError: false });
   };
 
   render() {
@@ -45,7 +40,7 @@ export default class ErrorBoundary extends React.Component {
               <AlertTriangle className="w-8 h-8 text-red-400" />
             </div>
             <h2 className="text-xl font-bold text-white mb-2">Something went wrong</h2>
-            <p className="text-white/50 text-sm mb-2">{this.state.error?.message}</p>
+            <p className="text-white/50 text-sm mb-2">This page could not finish loading.</p>
             {this.props.componentName && (
               <p className="text-white/30 text-xs mb-6">in {this.props.componentName}</p>
             )}

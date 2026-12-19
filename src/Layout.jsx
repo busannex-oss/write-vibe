@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "./utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -13,54 +13,44 @@ import NavCollapsible from "@/components/NavCollapsible";
 import FloatingChatWidget from "@/components/chat/FloatingChatWidget";
 import MobileNav from "@/components/MobileNav";
 
-import { PUBLIC_PAGES, isPublicPage, isAdminPage } from "@/lib/pageAccess";
+import { isPublicPage, isAdminPage } from "@/lib/pageAccess";
+import { useAuth } from "@/lib/AuthContext";
 import { needsOnboarding } from "@/lib/memberOnboarding";
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
-
-  // Single shared user query — Layout and pages reuse one cached call instead of
-  // each fetching separately. Refetches every 5s on the Settings page so branding
-  // changes (logo/title) are picked up, matching the previous polling behavior.
-  const { data: user, isLoading: loading } = useQuery({
+  const location = useLocation();
+  const { logout, navigateToLogin } = useAuth();
+  const publicPage = isPublicPage(currentPageName);
+  const adminOnly = isAdminPage(currentPageName);
+  const identity = useQuery({
     queryKey: ['user'],
     queryFn: () => base44.auth.me(),
     staleTime: 60000,
     retry: false,
+    refetchOnWindowFocus: true,
     refetchInterval: currentPageName === 'Settings' ? 5000 : false
   });
+  const user = identity.isSuccess ? identity.data : null;
+  const status = identity.error?.response?.status ?? identity.error?.status;
+  const signInRequired = !publicPage && identity.isError && (status === 401 || status === 403);
+  const accessDenied = adminOnly && user && user.role !== 'admin';
 
   useErrorLogger(user);
 
-  // Re-check auth whenever page changes
   useEffect(() => {
-    if (!loading) checkAccess();
-  }, [currentPageName, loading]);
+    if (signInRequired) navigateToLogin();
+  }, [signInRequired, location.pathname, location.search, navigateToLogin]);
 
-  const checkAccess = () => {
-    // Anything not explicitly public requires a signed-in user.
-    const needsAuth = !isPublicPage(currentPageName);
-    const adminOnly = isAdminPage(currentPageName);
+  useEffect(() => {
+    if (currentPageName === 'Dashboard' && needsOnboarding(user) && !sessionStorage.getItem('wv_onboard_shown')) {
+      sessionStorage.setItem('wv_onboard_shown', '1');
+      navigate(createPageUrl('MemberOnboarding'));
+    }
+  }, [currentPageName, user, navigate]);
 
-    if (needsAuth && !user) {
-      base44.auth.redirectToLogin(window.location.href);
-      return;
-    }
-    if (adminOnly && user?.role !== "admin") {
-      navigate(createPageUrl("Dashboard"));
-      return;
-    }
-    // Send new paying members straight into guided setup once per session
-    if (currentPageName === "Dashboard" && needsOnboarding(user) && !sessionStorage.getItem("wv_onboard_shown")) {
-      sessionStorage.setItem("wv_onboard_shown", "1");
-      navigate(createPageUrl("MemberOnboarding"));
-    }
-  };
-
-  const handleLogout = () => {
-    base44.auth.logout();
-  };
+  const handleLogout = () => logout(false);
 
   const isWhiteLabel = user?.subscription_tier === "white_label";
   
@@ -145,27 +135,24 @@ export default function Layout({ children, currentPageName }) {
       ]
     : [];
 
-  const navigation = [...memberNav, ...adminNav];
-
-  // Public pages — no sidebar/header
-  if (PUBLIC_PAGES.includes(currentPageName)) {
-    return <>{children}<FloatingChatWidget key={user?.id || 'guest'} /></>;
-  }
-
-  // Show nothing while checking auth
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  // Decide access before the page (and its data requests) can mount.
+  if (publicPage) return <>{children}<FloatingChatWidget key={user?.id || 'guest'} /></>;
+  if (accessDenied) return <Navigate to="/Dashboard" replace />;
+  if (signInRequired) return null;
+  if (identity.isPending) return (
+    <div role="status" aria-label="Checking access" className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+  if (!user?.id) return (
+    <div className="min-h-screen bg-slate-950 text-foreground flex flex-col items-center justify-center gap-4 p-6">
+      <p role="alert">Your access could not be confirmed.</p>
+      <Button variant="outline" disabled={identity.isFetching} onClick={() => identity.refetch()}>Try again</Button>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
-      <style>{`
-        :root { --brand-primary: ${brandColor}; }
-      `}</style>
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950" style={{ '--brand-primary': brandColor }}>
 
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-xl border-b border-white/5">

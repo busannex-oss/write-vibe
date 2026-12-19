@@ -5,7 +5,7 @@ import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 const AgentMemoryLog = lazy(() => import('./pages/AgentMemoryLog'));
 const BookEditor = lazy(() => import('./pages/BookEditor'));
 const MissionStatement = lazy(() => import('./pages/MissionStatement'));
@@ -79,6 +79,10 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const signInRequired = !isLoadingAuth && !isLoadingPublicSettings && authError?.type === 'auth_required';
+  useEffect(() => {
+    if (signInRequired) navigateToLogin();
+  }, [signInRequired, navigateToLogin]);
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -93,9 +97,7 @@ const AuthenticatedApp = () => {
   if (authError) {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
-    } else if (authError.type === 'auth_required') {
-      // Redirect to login automatically
-      navigateToLogin();
+    } else if (signInRequired) {
       return null;
     }
   }

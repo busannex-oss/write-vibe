@@ -14,13 +14,9 @@ export function shouldLogError(key) {
   const now = Date.now();
   const last = recentErrors.get(key);
   if (last && now - last < DEDUPE_WINDOW_MS) return false;
+  recentErrors.delete(key);
   recentErrors.set(key, now);
-  // Prune stale entries to avoid unbounded growth
-  if (recentErrors.size > 200) {
-    for (const [k, t] of recentErrors) {
-      if (now - t > DEDUPE_WINDOW_MS) recentErrors.delete(k);
-    }
-  }
+  if (recentErrors.size > 200) recentErrors.delete(recentErrors.keys().next().value);
   return true;
 }
 

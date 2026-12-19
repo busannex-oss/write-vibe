@@ -43,7 +43,8 @@
       "description": "Which entity was affected"
     },
     "entity_id": {
-      "type": "string"
+      "type": "string",
+      "description": "ID of the book or SOP"
     },
     "entity_title": {
       "type": "string",
@@ -79,7 +80,30 @@
         "role": "admin"
       }
     },
-    "read": {},
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "data.entity_type": "book"
+            },
+            {
+              "data.actor_email": "{{user.email}}"
+            }
+          ]
+        }
+      ]
+    },
     "update": {
       "user_condition": {
         "role": "admin"

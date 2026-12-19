@@ -19,40 +19,35 @@ export function useErrorLogger(user) {
 
   useEffect(() => {
     const logError = async (payload) => {
-      const dedupeKey = `${payload.error_type}:${payload.message}:${window.location.pathname}`;
+      const page = window.location.pathname;
+      const dedupeKey = `${payload.error_type}:${payload.status_code ?? ''}:${page}`;
       if (!shouldLogError(dedupeKey)) return;
       try {
         base44.entities.SystemTrace.create({
           trace_id: getTraceId(),
           kind: "error",
-          source: window.location.pathname,
+          source: page,
           status: "error",
-          message: String(payload.message).slice(0, 500),
+          message: payload.message,
           user_email: userRef.current?.email,
         }).catch(() => {});
         await base44.entities.ErrorLog.create({
           ...payload,
           user_email: userRef.current?.email || "anonymous",
-          page: window.location.pathname + window.location.search,
+          page,
         });
       } catch (_) {}
     };
 
     // Unhandled JS errors
-    const onError = (event) => {
-      logError({
-        error_type: "runtime",
-        message: event.message || "Unknown error",
-        stack: event.error?.stack || "",
-        severity: "high",
-        context: JSON.stringify({ filename: event.filename, lineno: event.lineno })
-      });
+    const onError = () => {
+      logError({ error_type: "runtime", message: "Unhandled browser error", severity: "high" });
     };
 
     // Unhandled promise rejections
     const onUnhandledRejection = (event) => {
       const err = event.reason;
-      const message = err?.message || String(err) || "Unhandled rejection";
+      const message = typeof err?.message === 'string' ? err.message : '';
       const statusCode = err?.response?.status || err?.status;
 
       let error_type = "unknown";
@@ -65,11 +60,9 @@ export function useErrorLogger(user) {
 
       logError({
         error_type,
-        message,
-        stack: err?.stack || "",
-        status_code: statusCode,
-        severity,
-        context: JSON.stringify({ url: err?.config?.url || err?.url || "" })
+        message: `Unhandled request or application error (${error_type})`,
+        status_code: Number.isInteger(statusCode) && statusCode >= 100 && statusCode <= 599 ? statusCode : undefined,
+        severity
       });
     };
 
