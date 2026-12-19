@@ -21,7 +21,7 @@ const EMPTY_PIB = {
 
 const parseArray = (val) => val ? val.split(',').map(s => s.trim()).filter(Boolean) : [];
 
-export default function PIBForm({ user, existingPIB, onSaved, onCancel }) {
+export default function PIBForm({ user, existingPIB, onSaved, onCancel, initialSource }) {
   const [saving, setSaving] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -136,7 +136,7 @@ Based on the information above, enrich and clarify the author's PIB. Fill in or 
       </CardHeader>
       <CardContent className="space-y-6">
         <PIBImport busy={importing} disabled={saving || regenerating} onBusyChange={setImporting}
-          onDraft={fields => setForm(prev => ({ ...prev, ...fields }))} />
+          initialSource={initialSource} onDraft={fields => setForm(prev => ({ ...prev, ...fields }))} />
         <fieldset className="min-w-0 space-y-6" disabled={busy}>
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-amber-400 uppercase tracking-wide">Author Identity</h3>

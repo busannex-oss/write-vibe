@@ -7,6 +7,7 @@ import PIBSummary from "@/components/pib/PIBSummary";
 export default function PIBQuestionnaire({ user }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [source, setSource] = useState(null);
 
   const queryKey = ['pib', user?.id];
   const { data, isLoading, isError, refetch } = useQuery({
@@ -17,9 +18,10 @@ export default function PIBQuestionnaire({ user }) {
 
   const existingPIB = data?.items?.[0];
 
+  const closeEditor = () => { setSource(null); setEditing(false); };
   const handleSaved = (record) => {
     queryClient.setQueryData(queryKey, { items: [record] });
-    setEditing(false);
+    closeEditor();
   };
 
   if (!user?.id) return <p className="text-sm text-white/70">Sign in to work on your Blueprint.</p>;
@@ -34,8 +36,8 @@ export default function PIBQuestionnaire({ user }) {
   }
 
   if (!existingPIB || editing) {
-    return <PIBForm key={user.id} user={user} existingPIB={existingPIB} onSaved={handleSaved} onCancel={() => setEditing(false)} />;
+    return <PIBForm key={user.id} user={user} existingPIB={existingPIB} onSaved={handleSaved} onCancel={closeEditor} initialSource={source?.userId === user.id ? source.text : ''} />;
   }
 
-  return <PIBSummary pib={existingPIB} onEdit={() => setEditing(true)} />;
+  return <PIBSummary pib={existingPIB} onEdit={() => setEditing(true)} onUpload={text => { setSource({ userId: user.id, text }); setEditing(true); }} />;
 }

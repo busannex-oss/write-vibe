@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import PIBConversationPicker from '@/components/pib/PIBConversationPicker';
+import PIBUploadButton from '@/components/pib/PIBUploadButton';
 import { draftFromSource, SOURCE_LIMIT } from '@/components/pib/blueprintSource';
 
 const modes = [['import', 'Import exported conversations'], ['paste', 'Paste a ChatGPT Blueprint'], ['excerpts', 'Generate from selected excerpts']];
 
-export default function PIBImport({ onDraft, busy, disabled, onBusyChange }) {
-  const [mode, setMode] = useState('');
-  const [pasted, setPasted] = useState('');
+export default function PIBImport({ onDraft, busy, disabled, onBusyChange, initialSource = '' }) {
+  const [mode, setMode] = useState(initialSource ? 'paste' : '');
+  const [pasted, setPasted] = useState(initialSource);
   const [excerpts, setExcerpts] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -31,8 +32,12 @@ export default function PIBImport({ onDraft, busy, disabled, onBusyChange }) {
   }
 
   return <section className="space-y-3 rounded-lg border border-white/15 p-4 text-white" aria-label="Blueprint sources">
-    <h3 className="font-semibold">Start with ChatGPT content</h3>
-    <div className="flex flex-wrap gap-2">{modes.map(([key, label]) => <Button key={key} type="button" size="sm" variant={mode === key ? 'default' : 'outline'} aria-pressed={mode === key} disabled={blocked} onClick={() => { setMode(key); setError(''); setNotice(''); }}>{label}</Button>)}</div>
+    <h3 className="font-semibold">Start with a file or ChatGPT content</h3>
+    <p className="text-sm text-white/70">Open a TXT, Markdown, or JSON Blueprint file. The file stays in your browser.</p>
+    <div className="flex flex-wrap gap-2">
+      <PIBUploadButton disabled={blocked} onRead={source => { setPasted(source); setMode('paste'); setError(''); setNotice('File opened in this browser. Review the text, then prepare your draft.'); }} />
+      {modes.map(([key, label]) => <Button key={key} type="button" size="sm" variant={mode === key ? 'default' : 'outline'} aria-pressed={mode === key} disabled={blocked} onClick={() => { setMode(key); setError(''); setNotice(''); }}>{label}</Button>)}
+    </div>
     {mode === 'import' && <PIBConversationPicker onExcerpt={appendExcerpt} disabled={blocked} />}
     {mode && <>
       <label className="block space-y-1 text-sm"><span>{mode === 'paste' ? 'Blueprint text or JSON' : 'Excerpts to use'}</span>

@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import PIBUploadButton from "@/components/pib/PIBUploadButton";
 import { CheckCircle2, Pencil, FileText, Calendar, Lock } from "lucide-react";
 
 const POV_LABELS = {
@@ -29,7 +30,7 @@ function Field({ label, value }) {
   );
 }
 
-export default function PIBSummary({ pib, onEdit }) {
+export default function PIBSummary({ pib, onEdit, onUpload }) {
   const completedDate = pib.completed_at
     ? new Date(pib.completed_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
     : null;
@@ -47,7 +48,8 @@ export default function PIBSummary({ pib, onEdit }) {
               Your original voice and source of truth — the foundation for every book you create
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <PIBUploadButton onRead={onUpload} />
             <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">
               <Lock className="w-3 h-3 mr-1" />
               Source of Truth
