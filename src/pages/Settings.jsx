@@ -29,7 +29,8 @@ import {
   FileText
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import WorkflowMaster from "@/components/workflowmaster/WorkflowMaster";
 import { createPageUrl } from "@/utils";
 import AIGenerateButton from "@/components/AIGenerateButton";
 import HeroImageManager from "@/components/HeroImageManager";
@@ -53,6 +54,7 @@ const SOCIAL_PLATFORMS = [
 export default function Settings() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("profile");
+  const [settingsParams, setSettingsParams] = useSearchParams();
   const [saving, setSaving] = useState(false);
   const [generatingBio, setGeneratingBio] = useState(false);
 
@@ -194,8 +196,16 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
         <p className="text-white/50 mt-1">Manage your account and preferences</p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-white/5 border border-white/10 mb-6">
+      <Tabs value={user?.role === 'admin' && settingsParams.get('tab') === 'workflow-master' ? 'workflow-master' : activeTab} onValueChange={value => {
+        if (value !== 'workflow-master') setActiveTab(value);
+        if (value === 'workflow-master' || settingsParams.has('tab')) {
+          const next = new URLSearchParams(settingsParams);
+          next.delete('workflow');
+          if (value === 'workflow-master') next.set('tab', value); else next.delete('tab');
+          setSettingsParams(next);
+        }
+      }}>
+        <TabsList className="h-auto flex-wrap justify-start bg-white/5 border border-white/10 mb-6">
           <TabsTrigger value="profile" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">
             <User className="w-4 h-4 mr-2" />
             Profile
@@ -222,7 +232,9 @@ Create a compelling 2-3 paragraph author biography that sounds professional and 
               Branding
             </TabsTrigger>
           )}
+        {user?.role === 'admin' && <TabsTrigger value="workflow-master" className="data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300">Workflow Master</TabsTrigger>}
         </TabsList>
+        {user?.role === 'admin' && <TabsContent value="workflow-master"><WorkflowMaster userId={user.id} /></TabsContent>}
 
         {/* Profile Tab */}
         <TabsContent value="profile" className="space-y-6">

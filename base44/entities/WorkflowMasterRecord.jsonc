@@ -1,0 +1,43 @@
+{
+  "name": "WorkflowMasterRecord",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "backup_policy"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "definition": {
+      "type": "object"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "name",
+    "revision",
+    "definition",
+    "history"
+  ],
+  "rls": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}
