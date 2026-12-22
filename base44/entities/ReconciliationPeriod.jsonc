@@ -1,0 +1,127 @@
+{
+  "name": "ReconciliationPeriod",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "cutoff": {
+      "type": "string",
+      "description": "Instant both balance proofs were struck at"
+    },
+    "provider_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "connection_mode": {
+      "type": "string"
+    },
+    "statement_activity_minor": {
+      "type": "number",
+      "description": "Statement-activity proof, integer minor units"
+    },
+    "adjusted_ledger_minor": {
+      "type": "number",
+      "description": "Adjusted-ledger proof, integer minor units"
+    },
+    "difference_minor": {
+      "type": "number"
+    },
+    "sale_count": {
+      "type": "number"
+    },
+    "statement_entry_count": {
+      "type": "number"
+    },
+    "excluded_count": {
+      "type": "number",
+      "description": "Recorded sales outside this period that were left out of the ledger proof"
+    },
+    "missing_periods": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unmapped_accounts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "controls_passed": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reconciled"
+      ],
+      "enumColors": [
+        "gray",
+        "green"
+      ],
+      "default": "draft"
+    },
+    "prepared_by": {
+      "type": "string"
+    },
+    "prepared_at": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "finalized_at": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "period_start",
+    "period_end",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

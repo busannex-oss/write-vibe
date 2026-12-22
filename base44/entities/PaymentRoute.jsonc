@@ -1,0 +1,71 @@
+{
+  "name": "PaymentRoute",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string"
+    },
+    "book_title": {
+      "type": "string"
+    },
+    "provider_id": {
+      "type": "string",
+      "description": "Payment connection sales for this book are routed to"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ],
+      "default": "active"
+    },
+    "priority": {
+      "type": "number",
+      "default": 1
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Owner who approved this routing decision"
+    },
+    "approved_at": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "book_id",
+    "provider_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

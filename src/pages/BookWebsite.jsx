@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import BrandLogoOverlay from "@/components/book/BrandLogoOverlay";
+import BookDirectCheckout from "@/components/payments/BookDirectCheckout";
 
 const SOCIAL_ICONS = {
   facebook: Facebook,
@@ -629,6 +630,9 @@ export default function BookWebsite() {
           </div>
         </section>
       )}
+
+      {/* ── DIRECT CHECKOUT ── */}
+      <BookDirectCheckout book={book} />
 
       {/* ── REVIEWS ── */}
       {reviews.length > 0 && (

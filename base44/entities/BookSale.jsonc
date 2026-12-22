@@ -1,0 +1,148 @@
+{
+  "name": "BookSale",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "description": "Book this sale belongs to"
+    },
+    "book_title": {
+      "type": "string"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "User id of the book's author, set by checkout so the author can see their own sales"
+    },
+    "edition_id": {
+      "type": "string"
+    },
+    "edition_format": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "number",
+      "default": 1
+    },
+    "amount_minor": {
+      "type": "number",
+      "description": "Amount charged in integer minor units"
+    },
+    "refunded_minor": {
+      "type": "number",
+      "default": 0,
+      "description": "Amount refunded in integer minor units"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "created",
+        "pending",
+        "paid",
+        "failed",
+        "refunded",
+        "disputed",
+        "expired"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red",
+        "blue",
+        "red",
+        "gray"
+      ],
+      "default": "created"
+    },
+    "provider_id": {
+      "type": "string",
+      "description": "Payment connection this attempt is pinned to"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "connection_mode": {
+      "type": "string",
+      "enum": [
+        "test",
+        "live"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ]
+    },
+    "provider_ref": {
+      "type": "string",
+      "description": "Provider checkout session id"
+    },
+    "provider_payment_ref": {
+      "type": "string",
+      "description": "Provider payment intent id"
+    },
+    "provider_charge_id": {
+      "type": "string",
+      "description": "Provider charge id, used to match statement activity"
+    },
+    "buyer_email": {
+      "type": "string"
+    },
+    "buyer_user_id": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "paid_at": {
+      "type": "string"
+    },
+    "last_event_id": {
+      "type": "string",
+      "description": "Last provider event applied to this sale, for idempotency"
+    },
+    "reconciled_period_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "book_id",
+    "amount_minor",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
