@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
       const allComments = await svc.entities.BookComment.filter({ book_id: bookId });
       const comments = (isOwner || isAdmin) ? allComments : allComments.filter((c) =>
         c.created_by_id === user.id || c.author_email === user.email ||
+        c.owner_id === user.id ||
         (Array.isArray(c.visible_to) && c.visible_to.includes(user.email))
       );
       const members = await svc.entities.TeamMember.filter({ book_id: bookId });

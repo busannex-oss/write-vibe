@@ -25,7 +25,6 @@ export default function ChapterComments({ book, chapterNumber, chapterTitle, cha
       const user = await base44.auth.me();
       // Share the comment with the book owner and every invited team member
       const visibleTo = Array.from(new Set([
-        book.created_by,
         ...(book.collaborator_emails || []),
         user.email
       ].filter(Boolean)));
@@ -33,6 +32,7 @@ export default function ChapterComments({ book, chapterNumber, chapterTitle, cha
         book_id: book.id,
         target_type: "chapter",
         chapter_number: chapterNumber,
+        owner_id: book.created_by_id,
         visible_to: visibleTo,
         author_email: user.email,
         author_name: user.full_name,

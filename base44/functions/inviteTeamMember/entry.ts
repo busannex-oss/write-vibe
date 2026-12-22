@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 
 const ROLES = ['co_author', 'editor', 'publisher', 'marketing', 'assistant'];
 const HOURLY_LIMIT = 10;
+const DAILY_LIMIT = 20;
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -18,14 +19,26 @@ export default async function (req: Request): Promise<Response> {
 
     const svc = base44.asServiceRole;
     const book = await svc.entities.Book.get(String(body.book_id || '')).catch(() => null);
-    if (!book || (book.created_by !== user.email && user.role !== 'admin')) {
+    if (!book || (book.created_by_id !== user.id && user.role !== 'admin')) {
       return Response.json({ error: 'Book not found' }, { status: 404 });
     }
 
-    const since = Date.now() - 60 * 60 * 1000;
-    const recent = await svc.entities.TeamMember.filter({ created_by: user.email }, '-created_date', 50);
-    if (recent.filter((m) => new Date(m.created_date).getTime() > since).length >= HOURLY_LIMIT) {
+    // One email per invitee per book — never re-send to an address already invited
+    const alreadyInvited = await svc.entities.TeamMember.filter({ book_id: book.id, user_email: email });
+    if (alreadyInvited?.length) {
+      return Response.json({ ok: true, member: alreadyInvited[0], already_invited: true });
+    }
+
+    // Per-caller send caps, so one account cannot use the app's mail to reach many strangers
+    const sent = await svc.entities.TeamMember.filter({ created_by: user.email }, '-created_date', 50);
+    const now = Date.now();
+    const withinHour = sent.filter((m) => now - new Date(m.created_date).getTime() < 60 * 60 * 1000).length;
+    if (withinHour >= HOURLY_LIMIT) {
       return Response.json({ error: 'Too many invitations. Please try again later.' }, { status: 429 });
+    }
+    const withinDay = sent.filter((m) => now - new Date(m.created_date).getTime() < 24 * 60 * 60 * 1000).length;
+    if (withinDay >= DAILY_LIMIT) {
+      return Response.json({ error: 'Daily invitation limit reached. Please try again tomorrow.' }, { status: 429 });
     }
 
     const member = await base44.entities.TeamMember.create({

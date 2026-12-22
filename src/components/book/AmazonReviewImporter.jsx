@@ -26,7 +26,7 @@ export default function AmazonReviewImporter({ book }) {
     setFetchedReviews(null);
     const resp = await base44.functions.invoke('fetchAmazonReviews', {
       book_title: book.title,
-      author_name: book.created_by,
+      book_id: book.id,
       asin: asin || undefined
     });
     setFetchedReviews(resp.data?.data);

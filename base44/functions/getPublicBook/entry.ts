@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Book not found' }, { status: 404 });
     }
 
-    const authorEmail = book.created_by;
+    const ownerId = book.created_by_id;
 
     // Only books the author has intentionally made public may be served here.
     const siteStatus = book.website_config?.status;
@@ -67,9 +67,9 @@ Deno.serve(async (req) => {
 
     // Fetch author profile
     let author = null;
-    if (authorEmail) {
+    if (ownerId) {
       try {
-        const users = await base44.asServiceRole.entities.User.filter({ email: authorEmail });
+        const users = await base44.asServiceRole.entities.User.filter({ id: ownerId });
         const found = users?.[0];
         // Only expose public profile fields — never the full User record
         author = found ? {

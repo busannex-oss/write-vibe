@@ -336,7 +336,7 @@ export default function Books() {
                   <CardContent className="p-4 space-y-3">
                     <div className="flex items-center gap-2">
                       <User className="w-3.5 h-3.5 text-white/40" />
-                      <span className="text-xs text-white/60">{book.created_by || currentUser?.email || "Unknown"}</span>
+                      <span className="text-xs text-white/60">{book.created_by_id === currentUser?.id ? (currentUser?.full_name || "You") : "Team member"}</span>
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
@@ -392,7 +392,7 @@ export default function Books() {
                       </div>
                       <div className="flex items-center gap-2 text-xs text-white/60">
                         <User className="w-3 h-3" />
-                        <span>{book.created_by || currentUser?.email || "Unknown"}</span>
+                        <span>{book.created_by_id === currentUser?.id ? (currentUser?.full_name || "You") : "Team member"}</span>
                         {getBookTeam(book.id).length > 0 && (
                           <>
                             <span className="text-white/30">•</span>

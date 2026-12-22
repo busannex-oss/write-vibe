@@ -61,9 +61,12 @@ Deno.serve(async (req) => {
         });
 
         // Team productivity
+        const users = await base44.asServiceRole.entities.User.list();
+        const idByEmail = new Map(users.map((u) => [String(u.email || '').toLowerCase(), u.id]));
         const activeProjects = books.filter(b => b.status !== 'draft' && b.status !== 'published');
         const teamProductivity = teamMembers.reduce((acc, member) => {
-            const memberBooks = books.filter(b => b.created_by === member.user_email);
+            const memberId = idByEmail.get(String(member.user_email || '').toLowerCase());
+            const memberBooks = books.filter(b => !!memberId && b.created_by_id === memberId);
             acc[member.user_email] = {
                 name: member.name,
                 total_books: memberBooks.length,

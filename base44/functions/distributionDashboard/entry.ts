@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       const { platform, action: exportAction, metadata_snapshot, errors, notes } = body;
       const owned = book_id ? await base44.entities.Book.filter({ id: book_id }) : [];
       const ownBook = owned?.[0];
-      if (!ownBook || (user.role !== 'admin' && ownBook.created_by_id !== user.id && ownBook.created_by !== user.email)) {
+      if (!ownBook || (user.role !== 'admin' && ownBook.created_by_id !== user.id)) {
         return Response.json({ error: 'Book not found' }, { status: 404 });
       }
       const log = await base44.entities.DistributionLog.create({

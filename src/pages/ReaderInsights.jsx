@@ -38,14 +38,14 @@ export default function ReaderInsights() {
         base44.entities.NewsletterSubscriber.list("-created_date", 1000),
         base44.entities.SocialPost.list("-created_date", 200)
       ]);
-      const mine = (list, field = "created_by") =>
-        allScope ? list : list.filter((r) => r[field] === user.email);
+      const mine = (list) =>
+        allScope ? list : list.filter((r) => r.created_by_id === user.id);
       const myBooks = mine(books);
       const bookIds = new Set(myBooks.map((b) => b.id));
       const scopeByBook = (list) => (allScope ? list : list.filter((r) => bookIds.has(r.book_id)));
       return {
         books: myBooks,
-        views: allScope ? views : views.filter((v) => v.owner_email === user.email),
+        views: allScope ? views : views.filter((v) => (v.owner_id ? v.owner_id === user.id : v.owner_email === user.email)),
         comments: scopeByBook(comments),
         reviews: scopeByBook(reviews),
         subscribers: scopeByBook(subscribers),

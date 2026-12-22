@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 
 const PORTAL_BASE_URL = 'https://thewritevibe.net';
 const MAX_INVITES_PER_BOOK = 25;
+const MAX_INVITES_PER_DAY = 10;
 
 function generateToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
@@ -27,7 +28,7 @@ export default async function (req) {
       if (user.role === 'admin') return true;
       const found = await svc.entities.Book.filter({ id: bookId });
       const book = found?.[0];
-      return !!book && (book.created_by_id === user.id || book.created_by === user.email);
+      return !!book && book.created_by_id === user.id;
     };
     const forbidden = () => Response.json({ error: 'Forbidden' }, { status: 403 });
 
@@ -42,6 +43,16 @@ export default async function (req) {
       const existing = await svc.entities.AgentAccess.filter({ book_id });
       if (existing.length >= MAX_INVITES_PER_BOOK) {
         return Response.json({ error: 'Invitation limit reached for this book' }, { status: 429 });
+      }
+      // Never re-send to an address that already has an invitation for this book
+      if (existing.some((a) => String(a.agent_email || '').toLowerCase() === email.toLowerCase())) {
+        return Response.json({ error: 'This agent already has an invitation for this book' }, { status: 409 });
+      }
+      // Global per-caller cap, so one account cannot use the app's mail to reach many strangers
+      const sentByCaller = await svc.entities.AgentAccess.filter({ created_by: user.email }, '-created_date', 50);
+      const sinceDay = Date.now() - 24 * 60 * 60 * 1000;
+      if (sentByCaller.filter((a) => new Date(a.created_date).getTime() > sinceDay).length >= MAX_INVITES_PER_DAY) {
+        return Response.json({ error: 'Daily invitation limit reached. Please try again tomorrow.' }, { status: 429 });
       }
 
       const token = generateToken();

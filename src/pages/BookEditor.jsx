@@ -557,7 +557,7 @@ export default function BookEditor() {
                 {/* Utility tabs */}
                 {activeTab === "images" && <BookImageLibrary key={book.id} book={book} stages={STAGES} />}
                 {activeTab === "seo"       && <SEOMetadataEditor book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />}
-                {activeTab === "viewer"    && <ManuscriptViewer book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />}
+                {activeTab === "viewer"    && <ManuscriptViewer book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} authorName={user?.full_name || ""} />}
                 {activeTab === "marketing" && (
                   <div className="space-y-6">
                     <BookStatusScheduler book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />

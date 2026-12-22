@@ -87,7 +87,7 @@ async function handler(req) {
       if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
       const [t] = await svc.entities.AgentTask.filter({ id: body.taskId });
       if (!t) return Response.json({ error: 'Not found' }, { status: 404 });
-      if (t.created_by !== user.email && user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+      if (t.created_by_id !== user.id && user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
       tasks = [t];
     } else {
       if (!user || user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });

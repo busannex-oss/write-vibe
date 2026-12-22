@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
     const [milestone] = await base44.asServiceRole.entities.CharacterMilestone.filter({ id: milestone_id });
     if (!milestone) return Response.json({ error: 'Not found' }, { status: 404 });
     const [book] = milestone.book_id ? await base44.asServiceRole.entities.Book.filter({ id: milestone.book_id }) : [];
-    const ownsBook = book && (book.created_by_id === user.id || book.created_by === user.email);
+    const ownsBook = book && book.created_by_id === user.id;
     if (user.role !== 'admin' && !ownsBook) return Response.json({ error: 'Not found' }, { status: 404 });
     const book_title = book?.title;
 

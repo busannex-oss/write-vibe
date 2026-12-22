@@ -19,7 +19,7 @@ export default async function (req) {
 
     const [book] = await base44.asServiceRole.entities.Book.filter({ id: book_id });
     const caller = await base44.auth.me().catch(() => null);
-    const isOwner = caller && book && (book.created_by_id === caller.id || book.created_by === caller.email);
+    const isOwner = caller && book && book.created_by_id === caller.id;
     if (!caller || (caller.role !== 'admin' && !isOwner)) {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }

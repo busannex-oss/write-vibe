@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FileText, Download, Edit2, Save, FileDown, Check, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function ManuscriptViewer({ book, onUpdate, isUpdating }) {
+export default function ManuscriptViewer({ book, onUpdate, isUpdating, authorName }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(book.formatted_manuscript || "");
   const [exporting, setExporting] = useState(false);
@@ -54,7 +54,7 @@ export default function ManuscriptViewer({ book, onUpdate, isUpdating }) {
       // Add metadata
       pdf.setFontSize(10);
       pdf.setFont(undefined, "normal");
-      pdf.text(`Author: ${book.created_by || "Unknown"}`, pageWidth / 2, margin + 30, { align: "center" });
+      pdf.text(`Author: ${authorName || "Unknown"}`, pageWidth / 2, margin + 30, { align: "center" });
       pdf.text(`Genre: ${book.category || "Fiction"}`, pageWidth / 2, margin + 36, { align: "center" });
 
       // Add content
@@ -106,7 +106,7 @@ export default function ManuscriptViewer({ book, onUpdate, isUpdating }) {
   <h1>${book.title}</h1>
   ${book.subtitle ? `<h2>${book.subtitle}</h2>` : ""}
   <div class="metadata">
-    <p><strong>Author:</strong> ${book.created_by || "Unknown"}</p>
+    <p><strong>Author:</strong> ${authorName || "Unknown"}</p>
     <p><strong>Genre:</strong> ${book.category || "Fiction"}</p>
   </div>
   <div>${manuscriptContent.split("\n").map(para => `<p>${para}</p>`).join("")}</div>
@@ -134,7 +134,7 @@ export default function ManuscriptViewer({ book, onUpdate, isUpdating }) {
 
     const content = `${book.title}${book.subtitle ? ` - ${book.subtitle}` : ""}
 
-Author: ${book.created_by || "Unknown"}
+Author: ${authorName || "Unknown"}
 Genre: ${book.category || "Fiction"}
 
 ---

@@ -10,9 +10,13 @@
       "type": "string",
       "description": "Book title at the time of the visit"
     },
+    "owner_id": {
+      "type": "string",
+      "description": "User id of the author who owns the book"
+    },
     "owner_email": {
       "type": "string",
-      "description": "Email of the author who owns the book"
+      "description": "Legacy field kept only so visits recorded before owner_id remain readable"
     },
     "source": {
       "type": "string",
@@ -38,6 +42,9 @@
     "create": {},
     "read": {
       "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
         {
           "data.owner_email": "{{user.email}}"
         },

@@ -6,9 +6,22 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { book_title, author_name, asin } = await req.json();
+    const { book_title, book_id, asin } = await req.json();
 
     if (!book_title) return Response.json({ error: 'book_title required' }, { status: 400 });
+
+    // Resolve the book's author name server-side from the owning user, never from a stored email
+    let author_name = '';
+    if (book_id) {
+      try {
+        const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+        const ownerId = books?.[0]?.created_by_id;
+        if (ownerId) {
+          const owners = await base44.asServiceRole.entities.User.filter({ id: ownerId });
+          author_name = owners?.[0]?.full_name || '';
+        }
+      } catch (_) {}
+    }
 
     // Use LLM with web search to fetch real Amazon reviews
     const response = await base44.asServiceRole.integrations.Core.InvokeLLM({

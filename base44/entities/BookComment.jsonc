@@ -27,12 +27,16 @@
       "type": "string",
       "description": "Optional specific section/passage the comment refers to"
     },
+    "owner_id": {
+      "type": "string",
+      "description": "User id of the book owner, who can always read the comment"
+    },
     "visible_to": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Emails of the book owner and invited team members who can see this comment"
+      "description": "Emails of invited team members who can see this comment"
     },
     "author_email": {
       "type": "string",
@@ -69,6 +73,9 @@
           "created_by": "{{user.email}}"
         },
         {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
           "data.visible_to": "{{user.email}}"
         },
         {
@@ -82,6 +89,9 @@
       "$or": [
         {
           "created_by": "{{user.email}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
         },
         {
           "data.visible_to": {

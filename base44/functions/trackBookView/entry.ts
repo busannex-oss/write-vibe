@@ -39,7 +39,7 @@ export default async function (req) {
     await base44.asServiceRole.entities.BookPageView.create({
       book_id: book.id,
       book_title: book.title,
-      owner_email: book.created_by,
+      owner_id: book.created_by_id,
       source: classifySource(referrer),
       referrer: String(referrer).slice(0, 500),
       session_id: String(sessionId).slice(0, 100),
