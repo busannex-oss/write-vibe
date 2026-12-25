@@ -6,6 +6,29 @@ import { stripeRequest, moneyToMinor } from '../../shared/stripe.ts';
 // The buyer picks a book and edition only; price and currency come from the
 // book record the buyer cannot write, and the attempt is pinned to the
 // approved connection before the redirect.
+
+// The redirect base must never come from the caller. This app is public, so a
+// direct request to this endpoint can carry any X-Base44-App-Url value; only
+// this app's own origins are accepted, everything else falls back to the
+// canonical public origin. This keeps Stripe's post-payment redirect on our
+// own domain instead of an attacker-chosen site.
+const CANONICAL_ORIGIN = 'https://thewritevibe.net';
+const ALLOWED_HOSTS = new Set(['thewritevibe.net', 'www.thewritevibe.net', 'writevibe.base44.app']);
+
+function resolveOrigin(raw: string | null): string {
+  if (!raw) return CANONICAL_ORIGIN;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:') return CANONICAL_ORIGIN;
+    if (ALLOWED_HOSTS.has(url.hostname)) return url.origin;
+    // Platform-hosted preview/published hosts are platform-owned, not caller-owned.
+    if (url.hostname.endsWith('.base44.app')) return url.origin;
+    return CANONICAL_ORIGIN;
+  } catch {
+    return CANONICAL_ORIGIN;
+  }
+}
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -13,9 +36,7 @@ export default async function (req) {
     const { book_id, edition_id, quantity } = body;
     if (!book_id) return Response.json({ error: 'book_id is required' }, { status: 400 });
 
-    const appUrl = req.headers.get('x-base44-app-url');
-    if (!appUrl) return Response.json({ error: 'App URL unavailable' }, { status: 400 });
-    const origin = appUrl.replace(/\/$/, '');
+    const origin = resolveOrigin(req.headers.get('x-base44-app-url'));
 
     const qty = Math.min(10, Math.max(1, Math.floor(Number(quantity) || 1)));
     const svc = base44.asServiceRole;
