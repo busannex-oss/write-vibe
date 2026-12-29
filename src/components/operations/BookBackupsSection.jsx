@@ -11,9 +11,8 @@ export default function BookBackupsSection() {
   });
 
   return (
-    <section className="mt-10">
-      <h2 className="text-lg font-bold text-white">Daily Book Backups</h2>
-      <p className="text-white/40 text-sm mt-1 mb-4">Open a backup to see its books, then restore any one to that saved draft.</p>
+    <section>
+      <p className="text-white/40 text-sm mb-3">Open a backup to see its books, then restore any one to that saved draft.</p>
       {isLoading ? <Loader2 className="w-5 h-5 text-amber-400 animate-spin" /> : backups.length === 0 ? (
         <p className="text-sm text-white/40">No backups yet. The first one runs automatically tonight.</p>
       ) : (

@@ -16,9 +16,9 @@ export default function TaskAssignments({ userId, showFounderAgents }) {
   });
   const rows = tasks.data?.pages.flatMap(page => page.items) ?? [];
   return (
-    <section className="mb-8 space-y-3" aria-labelledby="task-assignments">
+    <section className="space-y-3" aria-label="Task assignments">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><h2 id="task-assignments" className="text-lg font-bold">Task Assignments</h2><p className="text-sm text-muted-foreground">See who is assigned to each task, with the most recently updated tasks first.</p></div>
+        <p className="text-sm text-muted-foreground">Most recently updated tasks first.</p>
         <Button asChild variant="outline" size="sm"><Link to="/AgentTasks">Manage tasks</Link></Button>
       </div>
       {tasks.isPending && <p role="status" className="text-sm text-muted-foreground">Loading assignments…</p>}

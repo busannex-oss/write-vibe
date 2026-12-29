@@ -23,14 +23,11 @@ export default function UpkeepSection() {
   const hidden = (data?.findings?.length || 0) - findings.length;
 
   return (
-    <section aria-labelledby="upkeep-title" className="mb-6">
+    <section aria-label="Consolidation review">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="upkeep-title" className="text-lg font-bold text-white">Consolidation Review</h2>
-          <p className="text-xs text-white/40">
-            Runs every morning. {data ? `Last checked ${new Date(data.ran_at).toLocaleString()}.` : 'Not run yet.'}
-          </p>
-        </div>
+        <p className="text-xs text-white/40">
+          Runs every morning. {data ? `Last checked ${new Date(data.ran_at).toLocaleString()}.` : 'Not run yet.'}
+        </p>
         <Button size="sm" variant="outline" disabled={run.isPending} onClick={() => onAction('run')}>
           {run.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
           Check now

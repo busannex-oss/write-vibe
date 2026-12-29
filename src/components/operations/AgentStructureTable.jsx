@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { AGENT_DIRECTORY } from "@/lib/agentDirectory";
 import { Input } from "@/components/ui/input";
+import AgentNameLink from "@/components/agents/AgentNameLink";
 
 const SORTS = { department: "Department", governance_level: "Governance", team: "Team", name: "Name" };
 
@@ -13,9 +14,8 @@ export default function AgentStructureTable({ showFounderAgents }) {
     .sort((a, b) => String(a[sort] || "").localeCompare(String(b[sort] || "")) || a.name.localeCompare(b.name));
 
   return (
-    <section className="mb-10">
-      <h2 className="text-lg font-bold text-white">Team Structure</h2>
-      <p className="text-white/40 text-sm mt-1 mb-4">Each agent’s department, governance level, and team assignment. Level 1 is reserved for the human system owner; agents cannot manage published workflow policy.</p>
+    <section>
+      <p className="text-white/40 text-sm mb-3">Select a name to see the profile. Level 1 is reserved for the human system owner; agents cannot manage published workflow policy.</p>
       <div className="flex flex-wrap gap-2 mb-3">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search agents, departments, teams…" className="h-9 max-w-xs" />
         <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-9 rounded-md px-2 text-sm">
@@ -30,7 +30,7 @@ export default function AgentStructureTable({ showFounderAgents }) {
           <tbody>
             {rows.map((a) => (
               <tr key={a.key} className="border-t border-white/5">
-                <td className="p-3"><p className="text-white font-medium">{a.name}</p><p className="text-[11px] text-white/40">{a.role}</p></td>
+                <td className="p-3"><AgentNameLink name={a.key} /><p className="text-[11px] text-white/40">{a.role}</p></td>
                 <td className="p-3 text-white/70">{a.department}</td>
                 <td className="p-3"><span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded mr-2">{a.governance_level}</span><span className="text-white/50 text-xs">{a.governance_label}</span></td>
                 <td className="p-3 text-white/70">{a.team}</td>
