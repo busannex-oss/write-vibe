@@ -2,6 +2,11 @@
 /* BookEditor Desktop Layout — 1280px and above */
 /* ──────────────────────────────────────────────────────────────────────── */
 
+/* Focused writing (all screen sizes): no floating support bubble over the page */
+body:has([data-writing-surface]) .support-launcher {
+  display: none;
+}
+
 @media (min-width: 1280px) {
   /* Flow within the app layout — respects the sidebar */
   .book-editor-container {

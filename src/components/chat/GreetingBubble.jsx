@@ -8,7 +8,7 @@ export default function GreetingBubble({ text, onOpen, onDismiss }) {
       initial={{ opacity: 0, y: 10, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 10, scale: 0.95 }}
-      className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] sm:w-72 bg-slate-900 border border-white/10 rounded-2xl shadow-2xl p-3 flex gap-3"
+      className="support-launcher fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] sm:w-72 bg-slate-900 border border-white/10 rounded-2xl shadow-2xl p-3 flex gap-3"
     >
       <button onClick={onOpen} className="flex gap-3 text-left flex-1">
         <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0">

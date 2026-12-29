@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Loader2, ExternalLink, BarChart2, Package } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import "@/styles/BookEditor.desktop.css";
 import "@/styles/BookEditor.tablet.css";
@@ -126,27 +126,6 @@ export default function BookEditor() {
           )}
         </div>
 
-        {/* Header actions */}
-        <div className="book-editor-topbar-right">
-          <button onClick={() => navigate(`/BookHealthCheck?id=${bookId}`)}
-            className="book-editor-topbar-action !w-auto gap-1.5 px-2 md:px-3 text-xs"
-            title="Health Check">
-            <BarChart2 className="w-4 h-4" />
-            <span className="hidden md:inline">Health check</span>
-          </button>
-          <button onClick={() => navigate(`/DistributionDashboard?id=${bookId}`)}
-            className="book-editor-topbar-action !w-auto gap-1.5 px-2 md:px-3 text-xs"
-            title="Distribute">
-            <Package className="w-4 h-4" />
-            <span className="hidden md:inline">Distribute</span>
-          </button>
-          <button onClick={() => navigate(`/BookWebsite?id=${bookId}`)}
-            className="book-editor-topbar-action !w-auto gap-1.5 px-2 md:px-3 text-xs"
-            title="View Site">
-            <ExternalLink className="w-4 h-4" />
-            <span className="hidden md:inline">View site</span>
-          </button>
-        </div>
       </div>
 
       {/* ── Body ──────────────────────────────────────────────────────────── */}

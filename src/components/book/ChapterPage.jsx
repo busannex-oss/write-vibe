@@ -9,7 +9,7 @@ export default function ChapterPage({
   chapter, draft, index, total, onNavigate, onChange, onSave, saving, canSave, writing, toolsOpen, onToggleTools,
 }) {
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-1 flex-col px-4 py-5 md:px-8">
+    <div data-writing-surface className="mx-auto flex w-full min-w-0 max-w-3xl flex-1 flex-col px-4 py-5 md:px-8">
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" aria-label="Previous chapter" disabled={index === 0} onClick={() => onNavigate(index - 1)}>
           <ChevronLeft />

@@ -134,7 +134,7 @@ export default function FloatingChatWidget() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => { setGreeting(null); setIsOpen(true); }}
-            className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30 flex items-center justify-center hover:scale-105 transition-transform"
+            className="support-launcher fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/30 flex items-center justify-center hover:scale-105 transition-transform"
             aria-label="Open customer service chat"
           >
             <MessageSquare className="w-6 h-6 text-white" />
