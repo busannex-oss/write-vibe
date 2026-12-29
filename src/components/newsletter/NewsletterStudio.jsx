@@ -6,12 +6,16 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import NewsletterDraftForm from "./NewsletterDraftForm";
 import { useNewsletterDrafts } from "./useNewsletterDrafts";
+import SubscriberList from "./SubscriberList";
+import { useQuery } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
 
 export default function NewsletterStudio({ book }) {
   const [selectedId, setSelectedId] = useState(null);
   const [focus, setFocus] = useState("");
   const { list, drafts, generate, save, remove } = useNewsletterDrafts(book, setSelectedId);
   const selected = drafts.find((d) => d.id === selectedId);
+  const { data: user } = useQuery({ queryKey: ["user"], queryFn: () => base44.auth.me() });
   const error = list.error || generate.error || save.error || remove.error;
 
   return (
@@ -41,7 +45,7 @@ export default function NewsletterStudio({ book }) {
                 className={cn("flex w-full items-center justify-between gap-3 py-2 text-left text-sm",
                   d.id === selectedId ? "text-amber-300" : "text-white/70 hover:text-white")}>
                 <span className="truncate">{d.subject}</span>
-                <span className="shrink-0 text-xs text-white/35">{format(new Date(d.created_date), "MMM d, yyyy")}</span>
+                <span className="shrink-0 text-xs text-white/35"><span className="mr-2 capitalize">{d.status || "draft"}</span>{format(new Date(d.created_date), "MMM d, yyyy")}</span>
               </button>
             </li>
           ))}
@@ -56,6 +60,8 @@ export default function NewsletterStudio({ book }) {
         <NewsletterDraftForm key={selected.id} draft={selected} saving={save.isPending} deleting={remove.isPending}
           onSave={(data) => save.mutate({ id: selected.id, data })} onDelete={() => remove.mutate(selected.id)} />
       )}
+
+      {user?.role === "admin" && <SubscriberList book={book} />}
     </section>
   );
 }

@@ -30,6 +30,10 @@
     "newsletter_id": {
       "type": "string",
       "description": "NewsletterDraft this planned item was scheduled from"
+    },
+    "sent": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

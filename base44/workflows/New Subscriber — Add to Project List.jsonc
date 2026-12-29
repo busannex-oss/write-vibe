@@ -1,0 +1,39 @@
+{
+  "name": "New Subscriber \u2014 Add to Project List",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "subscriber_project_list",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "add_to_list": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "syncNewsletters",
+            "args": {
+              "subscriber_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Add to project list"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "NewsletterSubscriber"
+    }
+  },
+  "description": "Labels each new newsletter subscriber with the project list they signed up for."
+}

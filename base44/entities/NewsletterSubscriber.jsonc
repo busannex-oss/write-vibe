@@ -6,6 +6,10 @@
       "type": "string",
       "description": "Associated book ID"
     },
+    "list_name": {
+      "type": "string",
+      "description": "Project list this subscriber belongs to"
+    },
     "email": {
       "type": "string"
     },

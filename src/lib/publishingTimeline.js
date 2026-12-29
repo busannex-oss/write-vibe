@@ -51,7 +51,7 @@ export function buildTimelineEvents(books = [], posts = [], plans = [], schedule
 
   plans.forEach(plan => {
     const date = safeDate(plan.planned_date);
-    if (date) events.push({ id: `plan-${plan.id}`, date, type: plan.channel === 'Newsletter' ? 'newsletter' : 'plan', title: plan.caption, meta: plan.channel, plan });
+    if (date) events.push({ id: `plan-${plan.id}`, date, type: plan.channel === 'Newsletter' ? 'newsletter' : 'plan', title: plan.caption, meta: plan.sent ? `${plan.channel} · Sent` : plan.channel, plan });
   });
 
   scheduledPosts.forEach(post => {

@@ -1,0 +1,39 @@
+{
+  "name": "Newsletter Sent \u2014 Update Status",
+  "description": "When a newsletter is marked sent, records the time and marks its calendar entry sent.",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "NewsletterDraft",
+      "events": [
+        "update"
+      ]
+    },
+    "condition": "${ .trigger.data.status == \"sent\" and .trigger.old_data.status != \"sent\" }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "newsletter_sent_status",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_status": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "syncNewsletters",
+            "args": {
+              "newsletter_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Record as sent"
+          }
+        }
+      }
+    ]
+  }
+}

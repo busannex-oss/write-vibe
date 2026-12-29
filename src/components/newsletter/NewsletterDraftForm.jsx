@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Copy, Loader2, Save, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, Loader2, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,6 +29,12 @@ export default function NewsletterDraftForm({ draft, onSave, onDelete, saving, d
           {saving ? <Loader2 className="animate-spin" /> : <Save />}Save changes
         </Button>
         <Button variant="outline" onClick={copy}><Copy />Copy</Button>
+        {draft.status !== "sent" && (
+          <Button variant="outline" disabled={saving || !form.subject.trim()}
+            onClick={() => window.confirm("Mark this newsletter as sent?") && onSave({ ...form, status: "sent" })}>
+            <CheckCircle2 />Mark as sent
+          </Button>
+        )}
         <Button variant="ghost" className="ml-auto" disabled={deleting}
           onClick={() => window.confirm("Delete this newsletter?") && onDelete()}>
           <Trash2 />Delete
