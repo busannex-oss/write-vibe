@@ -15,12 +15,21 @@
         "LinkedIn",
         "X",
         "Google Business Profile",
-        "Other"
+        "Other",
+        "Newsletter"
       ]
     },
     "planned_date": {
       "type": "string",
       "format": "date"
+    },
+    "book_id": {
+      "type": "string",
+      "description": "Book this planned item was scheduled from"
+    },
+    "newsletter_id": {
+      "type": "string",
+      "description": "NewsletterDraft this planned item was scheduled from"
     }
   },
   "required": [

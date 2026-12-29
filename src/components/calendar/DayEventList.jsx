@@ -25,7 +25,7 @@ export default function DayEventList({ selectedDay, events, onEdit }) {
                   </span>
                   {e.meta && <span className="text-xs text-white/60">{e.meta}</span>}
                 </div>
-                {e.plan && <button type="button" onClick={() => onEdit(e.plan)} className="mt-2 text-xs text-amber-300 underline">Edit planned post</button>}
+                {e.plan && <button type="button" onClick={() => onEdit(e.plan)} className="mt-2 text-xs text-amber-300 underline">{e.type === 'newsletter' ? 'Edit planned newsletter' : 'Edit planned post'}</button>}
                 {e.bookId && <Link to={`/BookEditor?id=${encodeURIComponent(e.bookId)}`} className="mt-2 inline-block text-xs text-amber-300 underline">Open book</Link>}
               </div>
             </li>

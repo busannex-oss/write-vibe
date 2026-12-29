@@ -14,6 +14,7 @@ export const EVENT_STYLES = {
   acx:        { label: "Audiobook ACX",  dot: "bg-violet-400",  chip: "bg-violet-500/15 text-violet-300 border-violet-500/30" },
   social:     { label: "Social Activity", dot: "bg-orange-400", chip: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
   plan:       { label: "Planned Social Post", dot: "bg-amber-400", chip: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  newsletter: { label: "Planned Newsletter", dot: "bg-teal-400", chip: "bg-teal-500/15 text-teal-300 border-teal-500/30" },
   scheduled:  { label: "Scheduled Blog Post", dot: "bg-rose-400", chip: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
 };
 
@@ -50,7 +51,7 @@ export function buildTimelineEvents(books = [], posts = [], plans = [], schedule
 
   plans.forEach(plan => {
     const date = safeDate(plan.planned_date);
-    if (date) events.push({ id: `plan-${plan.id}`, date, type: 'plan', title: plan.caption, meta: plan.channel, plan });
+    if (date) events.push({ id: `plan-${plan.id}`, date, type: plan.channel === 'Newsletter' ? 'newsletter' : 'plan', title: plan.caption, meta: plan.channel, plan });
   });
 
   scheduledPosts.forEach(post => {

@@ -32,6 +32,7 @@ import BookLogoGenerator from "@/components/book/BookLogoGenerator.jsx";
 import BookStatusScheduler from "@/components/book/BookStatusScheduler.jsx";
 import BookImageLibrary from "@/components/book/BookImageLibrary";
 import NewsletterStudio from "@/components/newsletter/NewsletterStudio";
+import MarketingCalendar from "@/components/calendar/MarketingCalendar";
 
 // ─────────────────────────────────────────────────────────────────────────────
 import EditorNav from "@/components/book/EditorNav";
@@ -178,6 +179,7 @@ export default function BookEditor() {
                   <div className="space-y-6">
                     <BookStatusScheduler book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />
                     <NewsletterStudio key={book.id} book={book} />
+                    <MarketingCalendar key={`calendar-${book.id}`} book={book} />
                     <MarketingPlanModule book={book} />
                     <MarketingLaunchPlan book={book} />
                     <MarketingCampaignGenerator book={book} onUpdate={handleUpdate} isUpdating={updateBookMutation.isPending} />
