@@ -54,8 +54,9 @@ export default function BookEditor() {
     setShowAdvanced(next);
     localStorage.setItem("bookEditorAdvanced", next ? "1" : "0");
   };
-  const visibleSteps = showAdvanced ? STEPS : STEPS.filter(s => !s.optional);
-  const visibleTools = showAdvanced ? UTILITY_TOOLS : UTILITY_TOOLS.filter(t => !t.advanced);
+  // The open tool stays listed even after advanced tools are hidden, so its tab doesn't vanish
+  const visibleSteps = STEPS.filter(s => showAdvanced || !s.optional || s.id === activeTab);
+  const visibleTools = UTILITY_TOOLS.filter(t => showAdvanced || !t.advanced || t.id === activeTab);
 
   // Load current user
   useEffect(() => {
@@ -149,7 +150,7 @@ export default function BookEditor() {
       </div>
 
       {/* ── Body ──────────────────────────────────────────────────────────── */}
-      <div className="book-editor-body md:!flex-row">
+      <div className="book-editor-body !flex-col">
 
         <EditorNav steps={visibleSteps} tools={visibleTools} book={book} activeId={activeTab}
           onSelect={setActiveTab} showAdvanced={showAdvanced} onToggleAdvanced={toggleAdvanced} />
