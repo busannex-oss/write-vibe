@@ -25,6 +25,7 @@ import {
 import { motion } from "framer-motion";
 import BrandLogoOverlay from "@/components/book/BrandLogoOverlay";
 import BookDirectCheckout from "@/components/payments/BookDirectCheckout";
+import AuthorReply from "@/components/feedback/AuthorReply";
 
 const SOCIAL_ICONS = {
   facebook: Facebook,
@@ -678,6 +679,7 @@ export default function BookWebsite() {
                   {review.title && <h3 className="font-semibold text-white">{review.title}</h3>}
                   <p className="text-white/65 text-sm leading-relaxed">"{review.content}"</p>
                   <p className="text-amber-400 text-sm font-medium pt-2 border-t border-white/10">— {review.author_name}</p>
+                  <AuthorReply item={review} />
                 </motion.div>
               ))}
             </div>

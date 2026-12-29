@@ -58,6 +58,27 @@
         "dismissed"
       ],
       "default": "open"
+    },
+    "author_reply": {
+      "type": "string",
+      "description": "Reply from the book's author",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "author_reply_name": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [

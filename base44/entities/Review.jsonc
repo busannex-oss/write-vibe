@@ -38,6 +38,39 @@
       "type": "boolean",
       "default": false,
       "description": "Pin this review to show on website"
+    },
+    "addressed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the book's author has dealt with this feedback",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "author_reply": {
+      "type": "string",
+      "description": "Public reply from the book's author",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "author_reply_name": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [

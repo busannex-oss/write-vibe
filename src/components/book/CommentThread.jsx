@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, MessageSquare, CheckCircle2, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import AuthorReply from "@/components/feedback/AuthorReply";
 
 function fmtDate(d) {
   if (!d) return "";
@@ -44,6 +45,7 @@ export default function CommentThread({ comments, onAdd, onResolve, isAdding, ca
                 <span className="text-xs text-white/30 whitespace-nowrap">{fmtDate(c.created_date)}</span>
               </div>
               <p className="text-sm text-white/80 whitespace-pre-wrap break-words">{c.content}</p>
+              <AuthorReply item={c} />
               {onResolve && (
                 <button
                   onClick={() => onResolve(c)}

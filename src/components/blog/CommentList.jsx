@@ -1,6 +1,7 @@
 import React from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Trash2 } from "lucide-react";
+import AuthorReply from "@/components/feedback/AuthorReply";
 
 export default function CommentList({ comments, user, onDelete }) {
   if (comments.length === 0) {
@@ -31,6 +32,7 @@ export default function CommentList({ comments, user, onDelete }) {
               )}
             </div>
             <p className="text-sm text-white/60 mt-1 whitespace-pre-wrap">{c.content}</p>
+            <AuthorReply item={c} />
           </div>
         </div>
       ))}

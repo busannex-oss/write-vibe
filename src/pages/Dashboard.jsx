@@ -11,6 +11,7 @@ import BookShelf from "@/components/dashboard/BookShelf";
 import TasksWidget from "@/components/dashboard/TasksWidget";
 import WritingProgressWidget from "@/components/dashboard/WritingProgressWidget";
 import DashboardExtras from "@/components/dashboard/DashboardExtras";
+import ReaderFeedback from "@/components/dashboard/feedback/ReaderFeedback";
 
 export default function Dashboard() {
   const { data: books = [], isLoading } = useQuery({
@@ -43,8 +44,9 @@ export default function Dashboard() {
       <DashboardStats />
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
           <BookShelf books={books} isLoading={isLoading} />
+          <ReaderFeedback />
         </div>
         <div className="space-y-6">
           <TasksWidget user={user} />

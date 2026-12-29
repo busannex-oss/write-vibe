@@ -42,6 +42,39 @@
         "hidden"
       ],
       "default": "visible"
+    },
+    "addressed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the post's author has dealt with this comment",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "author_reply": {
+      "type": "string",
+      "description": "Public reply from the post's author",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "author_reply_name": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
