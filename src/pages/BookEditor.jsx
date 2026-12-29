@@ -150,7 +150,7 @@ export default function BookEditor() {
       </div>
 
       {/* ── Body ──────────────────────────────────────────────────────────── */}
-      <div className="book-editor-body !flex-col">
+      <div className="book-editor-body md:!flex-row">
 
         <EditorNav steps={visibleSteps} tools={visibleTools} book={book} activeId={activeTab}
           onSelect={setActiveTab} showAdvanced={showAdvanced} onToggleAdvanced={toggleAdvanced} />
