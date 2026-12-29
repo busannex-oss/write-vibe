@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
@@ -9,6 +9,7 @@ import { CheckSquare, ArrowRight } from "lucide-react";
 
 export default function TasksWidget({ user }) {
   const queryClient = useQueryClient();
+  const [showAll, setShowAll] = useState(false);
 
   const { data: tasks = [] } = useQuery({
     queryKey: ['dashboardTasks', user?.email],
@@ -33,7 +34,7 @@ export default function TasksWidget({ user }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0 divide-y divide-white/5">
-        {tasks.map((task) => (
+        {tasks.slice(0, showAll ? tasks.length : 4).map((task) => (
           <div key={task.id} className="flex items-start gap-3 p-4">
             <Checkbox
               checked={false}
@@ -43,7 +44,7 @@ export default function TasksWidget({ user }) {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-white">{task.title}</p>
               {task.description && (
-                <p className="text-xs text-white/50 mt-1">{task.description}</p>
+                <p className="text-xs text-white/50 mt-1 line-clamp-2">{task.description}</p>
               )}
               {task.link_page && (
                 <Link
@@ -56,6 +57,11 @@ export default function TasksWidget({ user }) {
             </div>
           </div>
         ))}
+        {tasks.length > 4 && (
+          <button onClick={() => setShowAll(!showAll)} className="w-full p-3 text-xs text-amber-400 hover:text-amber-300">
+            {showAll ? 'Show fewer' : 'Show more'}
+          </button>
+        )}
       </CardContent>
     </Card>
   );
