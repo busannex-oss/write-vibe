@@ -157,7 +157,7 @@ export default function BookEditor() {
 
         {/* ── Main content ─────────────────────────────────────────────────── */}
         <main className="book-editor-main">
-          <div className={`book-editor-main-content ${["cover", "logo", "website", "viewer", "marketing", "images"].includes(activeTab) ? "wide" : ""}`}>
+          <div className={`book-editor-main-content ${["cover", "logo", "website", "viewer", "marketing", "images"].includes(activeTab) ? "wide" : ""} ${activeTab === "manuscript" ? "!max-w-none !p-0" : ""}`}>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -166,7 +166,7 @@ export default function BookEditor() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                {currentStepDef && (
+                {currentStepDef && activeTab !== "manuscript" && (
                   <header className="mb-8">
                     <h2 className="font-serif text-3xl text-white">{currentStepDef.label}</h2>
                     <p className="mt-1 text-sm text-white/45">{currentStepDef.description}</p>
@@ -206,7 +206,7 @@ export default function BookEditor() {
                 {activeTab === "agents"    && <AgentAccessPanel book={book} />}
 
                 {/* Next / prev footer — only for main pipeline steps */}
-                {currentStepDef && (
+                {currentStepDef && activeTab !== "manuscript" && (
                   <StepFooter steps={visibleSteps} currentStepId={activeTab} book={book} onNavigate={setActiveTab} />
                 )}
               </motion.div>
