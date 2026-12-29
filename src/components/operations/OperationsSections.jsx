@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, BookOpen, Megaphone, Sparkles } from 'lucide-react';
-import UpkeepSection from '@/components/operations/UpkeepSection';
+import { Bot, BookOpen, Megaphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ActiveWorkflowGroups from '@/components/operations/ActiveWorkflowGroups';
@@ -10,13 +9,12 @@ const sections = [
   { id: 'agents', label: 'Agents', icon: Bot, links: [['Agent Control Center', '/AgentControlCenter'], ['Conversation Core', '/Settings?tab=conversation']] },
   { id: 'publishing', label: 'Publishing', icon: BookOpen, links: [['Publishing Calendar', '/PublishingCalendar'], ['Distribution Dashboard', '/DistributionDashboard']] },
   { id: 'marketing', label: 'Marketing', icon: Megaphone, links: [['Blog Manager', '/BlogManager'], ['CRM', '/CRM']] },
-  { id: 'upkeep', label: 'Upkeep', icon: Sparkles, links: [] },
 ];
 
 export default function OperationsSections({ user, agents, publishing }) {
   const isAdmin = user?.role === 'admin';
   const visible = isAdmin ? sections : sections.slice(0, 1);
-  const content = { agents, publishing, upkeep: <UpkeepSection /> };
+  const content = { agents, publishing };
 
   return (
     <Tabs defaultValue="agents">
@@ -29,7 +27,7 @@ export default function OperationsSections({ user, agents, publishing }) {
       </TabsList>
       {visible.map(({ id, label, links }) => (
         <TabsContent key={id} value={id} forceMount className="data-[state=inactive]:hidden">
-          {isAdmin && links.length > 0 && <>
+          {isAdmin && <>
             <nav aria-label={`${label} tools`} className="mb-4 flex flex-wrap gap-2">
               {links.map(([title, path]) => <Button key={path} asChild variant="outline" size="sm"><Link to={path}>{title}</Link></Button>)}
             </nav>
