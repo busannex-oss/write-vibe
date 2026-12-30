@@ -62,8 +62,10 @@ export default function WebsiteBranding({ user, onUpdate }) {
       if (onUpdate) onUpdate();
     } catch (error) {
       console.error("Error saving logo:", error);
+      throw error;
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
   };
 
   const handleRestoreVersion = async (versionUrl) => {
@@ -129,6 +131,7 @@ export default function WebsiteBranding({ user, onUpdate }) {
           {showLogoEditor ? (
             <LogoEditor 
               onSave={handleLogoSave}
+              onCancel={() => setShowLogoEditor(false)}
               currentLogoUrl={branding.website_logo_url}
               websiteTitle={branding.website_title}
             />
@@ -165,7 +168,7 @@ export default function WebsiteBranding({ user, onUpdate }) {
                     </Button>
                   )}
                   
-                  <p className="text-xs text-white/40">PNG or JPG • Zoom, crop, remove background, or generate with AI</p>
+                  <p className="text-xs text-white/40">Resize, recolor, reshape, add text, or generate with AI</p>
                   <p className="text-xs text-white/40">Updates instantly on all websites</p>
                   {processing && (
                     <div className="flex items-center gap-2 text-xs text-white/60 mt-2">
