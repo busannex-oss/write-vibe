@@ -4,11 +4,13 @@ import { ai } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { loadImage, readAsDataUrl } from "@/lib/logoCanvas";
 import LogoStudio from "./branding/LogoStudio";
+import ReferenceImagePicker, { useReferenceImages } from "./ReferenceImagePicker";
 
 export default function LogoEditor({ onSave, onCancel, currentLogoUrl, websiteTitle }) {
   const [source, setSource] = useState(null); // { image, initialSettings }
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const references = useReferenceImages();
 
   const open = async (label, getSource) => {
     setBusy(label);
@@ -35,9 +37,11 @@ export default function LogoEditor({ onSave, onCancel, currentLogoUrl, websiteTi
   };
 
   const generate = () => open("ai", async () => {
+    const urls = await references.getUrls();
+    const guidance = urls.length ? " Use the attached reference images as visual guidance." : "";
     const { url } = await ai.GenerateImage({
-      prompt: `Generate a professional, modern logo icon for "${websiteTitle}", a book publishing platform. Clean, memorable, works at any size, plain white background. No text, captions, or labels.`,
-      existing_image_urls: currentLogoUrl ? [currentLogoUrl] : undefined,
+      prompt: `Generate a professional, modern logo icon for "${websiteTitle}", a book publishing platform. Clean, memorable, works at any size, plain white background. No text, captions, or labels.${guidance}`,
+      existing_image_urls: urls.length ? urls : currentLogoUrl ? [currentLogoUrl] : undefined,
     });
     return fromUrl(url);
   });
@@ -63,10 +67,11 @@ export default function LogoEditor({ onSave, onCancel, currentLogoUrl, websiteTi
         <Button variant="outline" disabled={!!busy} onClick={() => setSource({ image: null, initialSettings: { text: websiteTitle || "", textY: 50 } })}>
           <Type />Make a text logo
         </Button>
-        <Button variant="outline" disabled={!!busy} onClick={generate}>
+        <Button variant="outline" disabled={!!busy || references.uploading} onClick={generate}>
           {icon("ai", Wand2)}Generate with AI
         </Button>
       </div>
+      <ReferenceImagePicker references={references} />
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       <Button variant="ghost" onClick={onCancel} disabled={!!busy}>Cancel</Button>
     </div>

@@ -11,6 +11,7 @@ import { Sparkles, Check, Loader2, Image, Upload, RefreshCw, Download, Star, Tre
 import { motion } from "framer-motion";
 import BackCoverTextOverlay from "@/components/book/BackCoverTextOverlay";
 import BackCoverTextControls from "@/components/book/BackCoverTextControls";
+import ReferenceImagePicker, { useReferenceImages } from "@/components/ReferenceImagePicker";
 
 
 export default function CoverDesigner({ book, onUpdate, isUpdating }) {
@@ -24,6 +25,7 @@ export default function CoverDesigner({ book, onUpdate, isUpdating }) {
   const [coverStyle, setCoverStyle] = useState("modern");
   const [coverGenerations, setCoverGenerations] = useState(book.cover_generations || []);
   const [currentUser, setCurrentUser] = useState(null);
+  const references = useReferenceImages();
 
   useEffect(() => {
     loadUser();
@@ -69,7 +71,11 @@ The cover should:
 
 High quality, professional book cover design, 6x9 aspect ratio, publishing quality.`;
 
-      const response = await ai.GenerateImage({ prompt });
+      const urls = await references.getUrls();
+      const response = await ai.GenerateImage({
+        prompt: urls.length ? `${prompt}\nUse the attached reference images as guidance for style, colors and subject.` : prompt,
+        existing_image_urls: urls,
+      });
       
       setFrontCover(response.url);
 
@@ -136,9 +142,10 @@ Layout requirements:
 
 High quality, professional book back cover, 6x9 aspect ratio, publishing quality.`;
 
-      const response = await ai.GenerateImage({ 
-        prompt,
-        existing_image_urls: [frontCover]
+      const urls = await references.getUrls();
+      const response = await ai.GenerateImage({
+        prompt: urls.length ? `${prompt}\nThe first attached image is the front cover. Use the other attached images as extra guidance.` : prompt,
+        existing_image_urls: [frontCover, ...urls],
       });
       
       setBackCover(response.url);
@@ -290,10 +297,12 @@ High quality, professional book back cover, 6x9 aspect ratio, publishing quality
             </div>
           </div>
 
+          <ReferenceImagePicker references={references} />
+
           <div className="flex flex-wrap gap-3">
             <Button
               onClick={generateFrontCover}
-              disabled={generating}
+              disabled={generating || references.uploading}
               className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0"
             >
               {generating ? (
@@ -310,7 +319,7 @@ High quality, professional book back cover, 6x9 aspect ratio, publishing quality
             </Button>
             <Button
               onClick={generateBackCover}
-              disabled={generating || !frontCover}
+              disabled={generating || references.uploading || !frontCover}
               className="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white border-0"
             >
               {generating ? (

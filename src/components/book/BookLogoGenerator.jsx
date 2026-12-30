@@ -9,6 +9,7 @@ import { Sparkles, Upload, Download, RefreshCw, Check, Loader2, Image } from "lu
 import { motion } from "framer-motion";
 import BrandOverlayControls from "./BrandOverlayControls";
 import AuthorBrandLogoCard from "./AuthorBrandLogoCard";
+import ReferenceImagePicker, { useReferenceImages } from "@/components/ReferenceImagePicker";
 
 export default function BookLogoGenerator({ book, user, onUpdate }) {
   const [generating, setGenerating] = useState(false);
@@ -20,6 +21,7 @@ export default function BookLogoGenerator({ book, user, onUpdate }) {
   const [uploadedLogo, setUploadedLogo] = useState(null);
   const [processing, setProcessing] = useState(false);
   const [logoAnalysis, setLogoAnalysis] = useState(null);
+  const references = useReferenceImages();
 
   // Load saved logo data on mount
   useEffect(() => {
@@ -58,9 +60,12 @@ export default function BookLogoGenerator({ book, user, onUpdate }) {
       ];
 
       const logos = [];
+      const urls = await references.getUrls();
+      const guidance = urls.length ? " Use the attached reference images as visual guidance." : "";
       for (const prompt of logoPrompts) {
         const res = await ai.GenerateImage({
-          prompt: `${prompt} High-resolution, professional, transparent background preferred, suitable for book covers and author branding.`
+          prompt: `${prompt} High-resolution, professional, transparent background preferred, suitable for book covers and author branding.${guidance}`,
+          existing_image_urls: urls,
         });
         logos.push({
           url: res.url,
@@ -179,7 +184,7 @@ export default function BookLogoGenerator({ book, user, onUpdate }) {
             </CardTitle>
             <Button
               onClick={generateLogos}
-              disabled={generating}
+              disabled={generating || references.uploading}
               size="sm"
               className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0"
             >
@@ -191,6 +196,7 @@ export default function BookLogoGenerator({ book, user, onUpdate }) {
             </Button>
           </div>
           <p className="text-sm text-white/50 mt-1">AI creates 5 professional logo options based on your book</p>
+          <div className="mt-3"><ReferenceImagePicker references={references} /></div>
         </CardHeader>
 
         {generatedLogos.length > 0 && (
