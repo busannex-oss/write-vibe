@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "./utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, LayoutDashboard, FileText, Users, Settings, LogOut, Menu, X, Crown, Sparkles, ShieldAlert, Brain, Target, ClipboardList, Map, LayoutGrid, Palette, Building2, Scale, FileKey, BarChart2, UserCheck, GitBranch, Layers, Bot, CheckSquare, Store, Network, Milestone, ClipboardCheck,   TrendingUp, MessageSquare, Library, Award, Mail, Gauge, CalendarDays, Activity, Workflow, Contact, Newspaper, CreditCard } from "lucide-react";
+import { BookOpen, LayoutDashboard, FileText, Users, Settings, LogOut, Menu, X, Crown, ShieldAlert, Brain, Target, ClipboardList, Map, LayoutGrid, Palette, Building2, Scale, FileKey, BarChart2, UserCheck, GitBranch, Layers, Bot, CheckSquare, Store, Network, Milestone, ClipboardCheck,   TrendingUp, MessageSquare, Library, Award, Mail, Gauge, CalendarDays, Activity, Workflow, Contact, Newspaper, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useErrorLogger } from "@/components/useErrorLogger";
@@ -12,6 +12,8 @@ import AdminMenuCollapsible from "@/components/AdminMenuCollapsible";
 import NavCollapsible from "@/components/NavCollapsible";
 import FloatingChatWidget from "@/components/chat/FloatingChatWidget";
 import MobileNav from "@/components/MobileNav";
+import BrandLockup from "@/components/branding/BrandLockup";
+import { useBrandAsset } from "@/lib/brandLogo";
 
 import { isPublicPage, isAdminPage } from "@/lib/pageAccess";
 import { useAuth } from "@/lib/AuthContext";
@@ -38,6 +40,7 @@ export default function Layout({ children, currentPageName }) {
   const accessDenied = adminOnly && user && user.role !== 'admin';
 
   useErrorLogger(user);
+  const { data: brandAsset } = useBrandAsset();
 
   useEffect(() => {
     if (signInRequired) navigateToLogin();
@@ -158,18 +161,7 @@ export default function Layout({ children, currentPageName }) {
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-xl border-b border-white/5">
         <div className="flex items-center justify-between px-4 h-16">
-          <div className="flex items-center gap-2">
-            {brandLogo ? (
-              <div className="w-8 h-8 rounded-lg overflow-hidden bg-white/5 flex items-center justify-center">
-                <img src={brandLogo} alt={brandName} className="w-full h-full object-contain" />
-              </div>
-            ) : (
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-            )}
-            <span className="font-semibold text-white tracking-tight">{finalBrandName}</span>
-          </div>
+          <BrandLockup placement="mobile" display={brandAsset?.display} logo={brandLogo} name={finalBrandName} nameClassName="font-semibold tracking-tight" boxClassName="bg-white/5" />
           <Button
             variant="ghost"
             size="icon"
@@ -198,21 +190,7 @@ export default function Layout({ children, currentPageName }) {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="p-6 border-b border-white/5">
-            <div className="flex items-center gap-3">
-              {brandLogo ? (
-                <div className="w-10 h-10 rounded-xl overflow-hidden bg-white/5 flex items-center justify-center">
-                  <img src={brandLogo} alt={brandName} className="w-full h-full object-contain" />
-                </div>
-              ) : (
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                  <Sparkles className="w-5 h-5 text-white" />
-                </div>
-              )}
-              <div>
-                <h1 className="font-bold text-lg text-white tracking-tight">{finalBrandName}</h1>
-                <p className="text-xs text-white/40">{user?.website_tagline || "AI Book Studio"}</p>
-              </div>
-            </div>
+            <BrandLockup placement="sidebar" display={brandAsset?.display} logo={brandLogo} name={finalBrandName} tagline={user?.website_tagline || "AI Book Studio"} nameClassName="font-bold text-lg tracking-tight" boxClassName="bg-white/5" />
           </div>
 
           {/* Navigation */}

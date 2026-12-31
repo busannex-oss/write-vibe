@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Upload, Check, Loader2, Settings, Trash2, Edit2, History, RotateCcw } from "lucide-react";
 import LogoEditor from "./LogoEditor";
+import LogoDisplaySettings from "@/components/branding/LogoDisplaySettings";
 import { saveBrandLogo } from "@/lib/brandLogo";
 
 export default function WebsiteBranding({ user, onUpdate }) {
@@ -218,6 +219,8 @@ export default function WebsiteBranding({ user, onUpdate }) {
           )}
         </CardContent>
       </Card>
+
+      {user?.role === "admin" && <LogoDisplaySettings name={branding.website_title} />}
 
       {/* Website Title */}
       <Card className="bg-white/5 border-white/10">

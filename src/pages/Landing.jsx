@@ -26,12 +26,14 @@ import ClientJourney from "@/components/landing/ClientJourney";
 import AuthorReadinessAssessment from "@/components/landing/AuthorReadinessAssessment";
 import LandingFAQ from "@/components/landing/LandingFAQ";
 import { useHomepageCopy } from "@/lib/homepageCopy";
-import BrandMark from "@/components/landing/BrandMark";
+import BrandLockup from "@/components/branding/BrandLockup";
+import { useBrandAsset } from "@/lib/brandLogo";
 
 const DEFAULT_HERO = "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1400&h=800&fit=crop&q=80";
 
 export default function Landing() {
   const [showDemoModal, setShowDemoModal] = useState(false);
+  const { data: brand } = useBrandAsset();
   const [heroImage, setHeroImage] = useState(DEFAULT_HERO);
   const copy = useHomepageCopy();
 
@@ -156,10 +158,7 @@ export default function Landing() {
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <BrandMark />
-            <span className="font-bold text-lg text-white">Write Vibe</span>
-          </div>
+          <BrandLockup placement="header" display={brand?.display} logo={brand?.url} name="Write Vibe" nameClassName="font-bold text-lg" />
           <div className="hidden md:flex items-center gap-8">
             <a href="#ecosystem" className="text-sm text-white/60 hover:text-white transition-colors">Ecosystem</a>
             <a href="#why-ai" className="text-sm text-white/60 hover:text-white transition-colors">Why AI</a>
@@ -473,11 +472,8 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-10 px-4 sm:px-6 border-t border-white/5">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <BrandMark small />
-              <span className="font-semibold text-white">Write Vibe</span>
-            </div>
+          <div className="flex flex-col md:flex-row md:flex-wrap items-center justify-between gap-6">
+            <BrandLockup placement="footer" display={brand?.display} logo={brand?.url} name="Write Vibe" nameClassName="font-semibold" />
             <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-white/40">
               <Link to={createPageUrl("About")} className="hover:text-white transition-colors">About</Link>
               <Link to={createPageUrl("HowItWorks")} className="hover:text-white transition-colors">How It Works</Link>

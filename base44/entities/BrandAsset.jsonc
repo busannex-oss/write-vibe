@@ -9,6 +9,10 @@
     "url": {
       "type": "string",
       "description": "Public URL of the brand asset"
+    },
+    "display": {
+      "type": "object",
+      "description": "Logo size, alignment and display mode per location (header, footer, sidebar, mobile)"
     }
   },
   "required": [
